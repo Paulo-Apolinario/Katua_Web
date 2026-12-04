@@ -1,0 +1,33 @@
+/* Driver and collector details on the shared glass workspace. */
+.katua-admin.katua-admin--staff .management-nav {grid-template-columns:repeat(4,minmax(0,1fr));}
+.katua-admin--staff .management-workspace>section.container-fluid {padding:0!important;}
+.katua-admin--staff .management-workspace .table-responsive {max-width:100%;}
+.katua-admin--staff .management-workspace :is(input,select,textarea) {min-width:0;}
+.katua-admin--staff .management-workspace [aria-label="Mapa de localização compartilhada do motorista"] {border:1px solid #bdd6c5;box-shadow:0 5px 14px #234b3d10;}
+.katua-admin--staff .management-workspace .text-warning {color:#805a17!important;}
+.katua-admin--staff .management-workspace .list-group-item {background:#ffffffa8;border-color:#d1e2d7;color:#355341;}
+.katua-admin--staff .management-workspace .form-check-input {accent-color:#198754;}
+.katua-admin--staff .management-workspace .card .card {box-shadow:0 4px 12px #214b3c10;}
+body:has(.katua-admin--staff) .collection-workspace-dialog .modal-content {border:1px solid #fff;border-radius:18px;background:linear-gradient(135deg,#fff,#f0f8f3);box-shadow:inset 0 1px 0 #fff,0 20px 60px #0d392c30;}
+body:has(.katua-admin--staff) .collection-workspace-dialog .modal-header {border-color:#d6e6db;}
+body:has(.katua-admin--staff) .collection-workspace-dialog .form-control {border:1px solid #bfd4c7;border-radius:10px;min-height:44px;}
+@media(max-width:991px){.katua-admin.katua-admin--staff .management-nav {grid-template-columns:repeat(2,minmax(0,1fr));}}
+@media(max-width:767px){
+ .katua-admin--staff .management-workspace [aria-label="Mapa de localização compartilhada do motorista"] {height:320px!important;}
+ .katua-admin--staff .management-workspace .table {min-width:720px;}
+ .katua-admin--staff .management-workspace .list-group-item {overflow-wrap:anywhere;}
+}
+/* Keep names and contacts readable without pushing row actions out of view. */
+.katua-admin--staff .management-workspace .collector-table {min-width:960px;}
+.katua-admin--staff .collector-table th:nth-child(1) {width:20%;}
+.katua-admin--staff .collector-table th:nth-child(2) {width:17%;}
+.katua-admin--staff .collector-table th:nth-child(3) {width:11%;}
+.katua-admin--staff .collector-table th:nth-child(4) {width:8%;}
+.katua-admin--staff .collector-table th:nth-child(5) {width:7%;}
+.katua-admin--staff .collector-table th:nth-child(6) {width:7%;}
+.katua-admin--staff .collector-table th:nth-child(7) {width:9%;}
+.katua-admin--staff .collector-table th:nth-child(8) {width:21%;}
+.katua-admin--staff .management-workspace .collector-row-actions {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;width:100%;}
+.katua-admin--staff .collector-row-actions>div {grid-column:1/-1;min-width:0;}
+.katua-admin--staff .management-workspace .collector-row-actions>a {white-space:normal;min-width:0;padding:7px 8px;line-height:1.4;}
+.katua-admin--staff .management-workspace .collector-row-actions>a {padding-inline:4px;gap:4px;overflow-wrap:normal;word-break:normal;}
