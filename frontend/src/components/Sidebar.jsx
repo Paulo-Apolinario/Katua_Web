@@ -1,3 +1,4 @@
+import "./sidebarGlass.css";
 import { useEffect, useState } from "react";
 import { apiRequest } from "../services/apiClient";
 import {
@@ -47,7 +48,7 @@ const Sidebar = ({ active, setActive }) => {
     };
   }, [admin?.id, admin?.role]);
 
-  useEffect(()=>{if(window.innerWidth<1366)setActive(true);},[location.pathname]);
+  useEffect(()=>{if(window.innerWidth<1366)setActive(true);},[location.pathname,setActive]);
   useEffect(()=>{let mobile=window.innerWidth<1366;const resize=()=>{const next=window.innerWidth<1366;if(next&&!mobile)setActive(true);mobile=next;};window.addEventListener("resize",resize);return()=>window.removeEventListener("resize",resize);},[setActive]);
   useEffect(()=>{if(active||window.innerWidth>=1366)return;const previous=document.body.style.overflow;document.body.style.overflow='hidden';const escape=e=>{if(e.key==='Escape')setActive(true);};window.addEventListener('keydown',escape);return()=>{document.body.style.overflow=previous;window.removeEventListener('keydown',escape);};},[active,setActive]);
   const isWasteSectionActive =
@@ -157,7 +158,7 @@ const Sidebar = ({ active, setActive }) => {
         onClick={closeSidebarOnMobile}
       />
 
-      <div id="katua-sidebar" className={`sidebar tablet-sidebar py-3 ${active ? "" : "close"}`}>
+      <div id="katua-sidebar" className={`sidebar katua-sidebar-glass tablet-sidebar py-3 ${active ? "" : "close"}`}>
         <div className="logo-wrap">
           <div className="logo-a">
             <img
@@ -182,7 +183,9 @@ const Sidebar = ({ active, setActive }) => {
           </button>
         </div>
 
-        <div
+        <button
+          type="button"
+          aria-label="Buscar no menu"
           className="search-bar d-flex justify-content-between"
           data-bs-toggle="modal"
           data-bs-target="#staticBackdrop"
@@ -196,13 +199,14 @@ const Sidebar = ({ active, setActive }) => {
             <Command />
             <span>k</span>
           </div>
-        </div>
+        </button>
 
         <ul className="nav flex-column mt-4">
           {/* Dashboard */}
           <li className="nav-item">
             <NavLink
               to="/"
+              onClick={closeSidebarOnMobile}
               end
               className={({ isActive }) =>
                 `nav-link ${isActive ? "active" : ""}`

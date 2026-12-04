@@ -4,8 +4,6 @@
   min-height: calc(100vh - 65px);
 }
 .katua-admin--dashboard .header { background:rgba(255,255,255,.88);border-bottom:1px solid #dce8e1;box-shadow:0 2px 15px #163c2505; }
-.katua-admin--dashboard .sidebar { background:#f8fbf9;border-right:1px solid #dce8e1; }
-.katua-admin--dashboard .sidebar .nav-item .nav-link.active {background:#e0f0e7;box-shadow:none;border-radius:10px;}
 @supports(backdrop-filter:blur(12px)){.katua-admin--dashboard .header{backdrop-filter:blur(12px);}}
 .dashboard-workspace {--dash-ink:#183e31;--dash-muted:#61766c;--dash-green:#087b55;max-width:1560px;margin:auto;min-width:0;padding:26px 0 44px;color:var(--dash-ink);}
 .dashboard-glass .card {border:1px solid #dce7e0;border-radius:20px;background:rgba(255,255,255,.95);box-shadow:0 3px 16px #183e3105;min-width:0;}

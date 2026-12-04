@@ -1,0 +1,45 @@
+/* Cooperative navigation: light glass, with an opaque fallback for legibility. */
+.katua-admin .sidebar.katua-sidebar-glass {
+  top:12px;height:calc(100vh - 24px);height:calc(100dvh - 24px);
+  width:256px;max-width:calc(100vw - 24px);border:1px solid #cfe0d6;
+  border-radius:22px;background:linear-gradient(155deg,#f3faf6,#e8f3ee);
+  box-shadow:inset 0 1px 0 #fff,0 10px 35px #174a2d14;
+  overflow-x:hidden;overflow-y:auto;scrollbar-width:thin;scrollbar-color:#bdd2c5 transparent;
+}
+@supports(backdrop-filter:blur(14px)) {
+ .katua-admin .sidebar.katua-sidebar-glass {background:linear-gradient(155deg,#f5fbf8ed,#e5f1ebeb);backdrop-filter:blur(14px);}
+}
+.katua-admin .katua-sidebar-glass .logo-wrap {margin:3px 18px 0;padding:0 0 16px;border-bottom:1px solid #d5e5da;align-items:center;}
+.katua-admin .katua-sidebar-glass .logo {max-width:142px;}
+.katua-admin .katua-sidebar-glass .search-bar {width:calc(100% - 28px);margin:16px 14px 0;padding:11px 12px;border:1px solid #d4e3d9;border-radius:12px;background:#ffffffc9;box-shadow:inset 0 1px 0 #fff,0 2px 5px #244d3010;color:#486354;font:inherit;min-height:44px;}
+.katua-admin .katua-sidebar-glass .search-bar .left-content {font-size:13px;gap:8px;}
+.katua-admin .katua-sidebar-glass .search-bar .right-content {background:#edf4ef;border-radius:5px;padding:3px 6px;}
+.katua-admin .katua-sidebar-glass .search-bar .right-content span {font-size:12px;}
+.katua-admin .katua-sidebar-glass .nav {margin-top:18px!important;padding:0 8px 12px;gap:3px;}
+.katua-admin .katua-sidebar-glass .nav .nav-item a {margin:0;min-height:44px;height:auto;border-radius:11px;gap:0;padding:10px 12px;color:#324f3f;}
+.katua-admin .katua-sidebar-glass .nav-item .text,.katua-admin .katua-sidebar-glass .nav-item .submenu-text {font-size:13px;line-height:1.45;text-wrap:wrap;color:inherit;}
+.katua-admin .katua-sidebar-glass .nav .nav-item .icon-wrap {padding-right:11px;display:flex;color:#46735a;flex-shrink:0;}
+.katua-admin .katua-sidebar-glass .lucide {width:18px;height:18px;flex-shrink:0;}
+.katua-admin .katua-sidebar-glass .nav .nav-item .arrow {width:15px;height:15px;color:#6b8877;}
+.katua-admin .katua-sidebar-glass .nav .nav-item .nav-link:not(.active):hover {background:#ffffffb8;color:#176343;}
+.katua-admin .katua-sidebar-glass .nav-item .nav-link.active {background:linear-gradient(110deg,#d1eadb,#e8f5ee);border-radius:11px;box-shadow:inset 0 1px 0 #ffffffcc,0 2px 7px #21593b0a;color:#12613e;}
+.katua-admin .katua-sidebar-glass .nav-item .nav-link.active::before {width:3px;top:11px;bottom:11px;height:auto;border-radius:4px;background:#168052;}
+.katua-admin .katua-sidebar-glass .nav-item .nav-link.active :is(.text,.lucide,.icon-wrap) {color:#12613e;}
+.katua-admin .katua-sidebar-glass .submenu {padding:5px 0 5px 13px;margin-left:21px;border-left:1px solid #c8ddcf;list-style:none;}
+.katua-admin .katua-sidebar-glass .nav .submenu li a {padding:9px 8px;min-height:40px;margin:2px 0;font-size:12px;}
+.katua-admin .katua-sidebar-glass .nav .submenu .submenu-text {font-size:12px;}
+.katua-admin .katua-sidebar-glass .nav .submenu a.active {background:#ffffffda;color:#11643f;font-weight:650;box-shadow:0 1px 5px #1c4e2b08;}
+.katua-admin .katua-sidebar-glass .nav .nav-item .dot-wrap {width:12px;height:18px;margin-right:6px;flex-shrink:0;}
+.katua-admin .katua-sidebar-glass .nav .nav-item .dot-wrap .dot {background:#94b6a0;}
+.katua-admin .katua-sidebar-glass .nav .nav-item .submenu a.active>.dot-wrap .dot {background:#168052;}
+.katua-admin .katua-sidebar-glass :is(a,button):focus-visible {outline:3px solid #198754;outline-offset:-3px;}
+@media(min-width:1366px){
+ .katua-admin .sidebar.katua-sidebar-glass:not(.close) {left:12px;}
+ .katua-admin .sidebar.katua-sidebar-glass.close {left:-290px;width:256px;visibility:hidden;pointer-events:none;}
+}
+@media(max-width:1365.98px){
+ .katua-admin .sidebar.katua-sidebar-glass {left:-290px;visibility:hidden;pointer-events:none;}
+ .katua-admin .sidebar.katua-sidebar-glass.close {left:12px;visibility:visible;pointer-events:auto;}
+ .katua-admin .katua-sidebar-glass .sidebar-close {padding:5px;color:#335c44;min-width:36px;min-height:36px;}
+}
+@media(prefers-reduced-motion:reduce){.katua-admin .katua-sidebar-glass,.katua-admin .katua-sidebar-glass * {transition:none!important;}}
