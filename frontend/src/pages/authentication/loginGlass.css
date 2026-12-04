@@ -65,3 +65,5 @@
 @media(max-width:991.98px){.katua-login.login-glass{padding:24px 20px;}.login-glass-shell{max-width:520px;grid-template-columns:minmax(0,1fr);border-radius:24px;}.login-glass .katua-login-main{padding:32px;align-items:center;}.login-glass .katua-login-visual{display:none!important;}.login-brand{margin-bottom:30px;}.login-glass .login-input-wrap input{font-size:16px;}}
 @media(max-width:400px){.katua-login.login-glass{padding:16px 12px;}.login-glass .katua-login-main{padding:26px 22px;}.login-brand>span{font-size:8px;letter-spacing:.08em;}.login-brand img{width:105px;}.login-glass .katua-login-methods button{font-size:12px;}.login-footer{font-size:10px;}}
 @media(prefers-reduced-motion:reduce){.login-glass *{transition:none!important;}}
+/* Same stock logo treatment as the navigation; avoid a white tile over glass. */
+.login-glass .login-brand img[src="/images/logo-1759318675551-812040927.png"] {mix-blend-mode:multiply;}

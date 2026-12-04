@@ -13,3 +13,7 @@ CSS restrito a `.login-glass` e classes próprias; sem alterações nos estilos 
 API simulada, sem credenciais ou envio de e-mail reais. Testadas larguras 1440, 1024, 768, 390 e 320px: ausência de transbordamento, prioridade do formulário no celular, senha visível/oculta, alternância de modo, validação vazia/e-mail inválido, mensagens de erro, bloqueio durante envio, sucesso/falha do link, rota de recuperação, normalização de e-mail, login por celular, confirmação do token recebido e aviso de sessão expirada. Sem erros JavaScript. ESLint e build concluídos, com o aviso de pacotes grandes já existente.
 
 Esta etapa não revalida a infraestrutura SMTP, entrega de e-mail ou autenticação de contas de produção. Somente frontend; sem migração, mudanças em credenciais, API ou aplicativo.
+
+## Refinamento do logotipo
+
+O logotipo padrão passa a usar composição `multiply` no menu lateral e no login, integrando sua área branca à superfície clara. O arquivo original permanece intacto. A regra identifica somente o caminho da imagem padrão, preservando a renderização das marcas personalizadas.
