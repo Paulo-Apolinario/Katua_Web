@@ -13,6 +13,7 @@ import {
   location,
   COLLECTION_STAGES,
   dateLabel,
+  collectionDateLabel,
   materials,
   canReceiveMixedBag,
 } from "../../utils/collectionWorkspace";
@@ -141,10 +142,11 @@ export default function CollectionWorkflow({
         </div>
       )}
       {c.intakeOrigin?.performedBy === "COOPERATIVE" && <div className="alert alert-info">
-        <strong>Coleta efetuada pela cooperativa · sem aprovação de ordem extra</strong>
-        <p className="mb-1">Coletada em {dateLabel(c.collectedAt, true)} · Registrada por {c.intakeOrigin.registeredByName || "Cooperativa"}</p>
+        <strong>{c.intakeOrigin.historical ? "Registro retroativo pelo painel · estoque atualizado" : "Coleta efetuada pela cooperativa · sem aprovação de ordem extra"}</strong>
+        <p className="mb-1">Coletada em {collectionDateLabel(c)} · Registrada por {c.intakeOrigin.registeredByName || "Cooperativa"}</p>
+        {c.intakeOrigin.historical && <div className="my-2"><p className="mb-1">Lançada em {dateLabel(c.createdAt,true)} · Entrada na cooperativa: {collectionDateLabel(c,"receivedAt")}</p><p className="mb-1">Referência: {c.intakeOrigin.historicalReference||"Não informada"}</p><p className="mb-1">Justificativa: {c.intakeOrigin.historicalReason}</p>{c.intakeOrigin.historicalDuplicateJustification&&<p>Conferência de registro semelhante: {c.intakeOrigin.historicalDuplicateJustification}</p>}</div>}
         {c.intakeOrigin.team && <p className="mb-1">Equipe informada: {c.intakeOrigin.team}</p>}
-        <small>{c.intakeOrigin.completedInField ? "Pesagem e conferência concluídas pelo administrador. Os lotes abaixo já foram gerados no estoque; nenhuma repetição da operação é necessária na sede." : "Sem atribuição automática de produção individual. Esta coleta aguarda tratamento na sede e ainda não gerou lotes."}</small>
+        <small>{c.intakeOrigin.historical ? "Materiais anteriores já separados e pesados. Entrada no estoque registrada pelo painel, sem novo recebimento pendente." : c.intakeOrigin.completedInField ? "Pesagem e conferência concluídas pelo administrador. Os lotes abaixo já foram gerados no estoque; nenhuma repetição da operação é necessária na sede." : "Sem atribuição automática de produção individual. Esta coleta aguarda tratamento na sede e ainda não gerou lotes."}</small>
         {!!c.intakeOrigin.fieldStockLots?.length && <ul className="mt-2 mb-0">{c.intakeOrigin.fieldStockLots.map(l => <li key={l.id}><Link to={`/waste-stock/lots/${encodeURIComponent(l.id)}/edit`}>{l.code}</Link> · {l.name} · {quantity(l.quantity,l.unit)} registrada(s)</li>)}</ul>}
       </div>}
       {c.intakeKind === "DIRECT" && c.generatorId && <p className="alert alert-info">Material entregue diretamente pelo gerador na cooperativa.</p>}

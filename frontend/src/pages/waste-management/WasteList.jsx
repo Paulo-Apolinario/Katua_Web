@@ -26,6 +26,7 @@ import {
   scheduledDate,
   quantity,
   dateLabel,
+  collectionDateLabel,
   materials,
   shortId,
 } from "../../utils/collectionWorkspace";
@@ -692,7 +693,7 @@ function CollectionList({ cooperativeName }) {
                   <ol>
                     {timeline.map(([label, date, actor]) => (
                       <li key={label}>
-                        <strong>{label}</strong> — {dateLabel(date, true)}
+                        <strong>{selected.intakeOrigin?.historical && label === "Finalizada em campo" ? "Coleta realizada" : label}</strong> — {selected.intakeOrigin?.historical && (label === "Finalizada em campo" || label === "Recebida") ? collectionDateLabel(selected,label==="Recebida"?"receivedAt":"collectedAt") : dateLabel(date, true)}
                         {actor ? ` · ${personName(actor)}` : ""}
                         <button
                           type="button"

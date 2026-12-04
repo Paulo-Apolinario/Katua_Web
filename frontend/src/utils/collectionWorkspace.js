@@ -243,3 +243,11 @@ export function assignmentProblem(form, options) {
     return "Este veículo está vinculado a outro motorista.";
   return "";
 }
+
+export function collectionDateLabel(collection, field="collectedAt") {
+ const h=collection.intakeOrigin;
+ if(h?.historical && (field==="receivedAt" || !h.historicalCollectionTime))return dateLabel(collection[field],false) + " · sem horário informado";
+ return dateLabel(collection[field],true);
+}
+
+export const historicalStorageKey=owner=>`katua:historical-intake:${owner}`;

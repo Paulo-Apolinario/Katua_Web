@@ -30,8 +30,8 @@ export function receivingWorkflow(c) {
     return {
       steps,
       current: "done",
-      title: c.intakeOrigin?.completedInField ? "Concluída no app da cooperativa" : "Coleta concluída",
-      description: c.intakeOrigin?.completedInField ? "Pesagem, conferência e entrada no estoque concluídas em campo. Consulte os lotes e as movimentações; não há recebimento ou conferência pendente no painel." : followUp
+      title: c.intakeOrigin?.historical ? "Registro retroativo concluído" : c.intakeOrigin?.completedInField ? "Concluída no app da cooperativa" : "Coleta concluída",
+      description: c.intakeOrigin?.historical ? "Coleta anterior cadastrada com estoque e lotes. As datas originais e a data do lançamento estão preservadas; nenhuma repetição do recebimento é necessária." : c.intakeOrigin?.completedInField ? "Pesagem, conferência e entrada no estoque concluídas em campo. Consulte os lotes e as movimentações; não há recebimento ou conferência pendente no painel." : followUp
         ? "A coleta foi encerrada. Há materiais em estoque, triagem ou reserva que continuam em acompanhamento."
         : "Consulte os encaminhamentos e o histórico dos materiais abaixo.",
       followUp,

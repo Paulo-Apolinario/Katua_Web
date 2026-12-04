@@ -7,6 +7,7 @@ import {
   location,
   materials,
   quantity,
+  collectionDateLabel,
 } from "./collectionWorkspace";
 const stamp = (v) =>
   v && !Number.isNaN(+new Date(v))
@@ -14,10 +15,10 @@ const stamp = (v) =>
     : "Não informado";
 export const collectionEvents = (c) =>
   [
-    ["Criada", c.createdAt],
+    [c.intakeOrigin?.historical ? "Lançada no sistema" : "Criada", c.createdAt],
     ["Iniciada", c.startedAt, c.startedBy],
     [
-      c.extraOrder ? "Registro da coleta por O.C." : "Finalizada em campo",
+      c.intakeOrigin?.historical ? "Coleta realizada (registro anterior)" : c.extraOrder ? "Registro da coleta por O.C." : "Finalizada em campo",
       c.collectedAt,
       c.fieldCompletedBy,
     ],
@@ -31,6 +32,7 @@ export function buildCollectionPdf(
   { event, cooperativeName = "Cooperativa / OSC" } = {},
 ) {
   if (!c?.id) throw Error("Selecione uma coleta válida.");
+  const eventStamp=(label,date)=>c.intakeOrigin?.historical && label.includes("Recebida") ? collectionDateLabel(c,"receivedAt") : c.intakeOrigin?.historical && (label.includes("Coleta realizada") || label==="Finalizada em campo") ? collectionDateLabel(c) : stamp(date);
   const doc = new jsPDF({ unit: "mm", format: "a4" });
   const table = (head, body, startY) => {
     autoTable(doc, {
@@ -69,6 +71,7 @@ export function buildCollectionPdf(
     [
       ["Cooperativa / OSC", c.cooperative?.name || cooperativeName],
       ["Coleta", c.id],
+      ...(c.intakeOrigin?.historical ? [["Tipo de registro","Lançamento retroativo com entrada no estoque"],["Referência original",c.intakeOrigin.historicalReference||"Não informada"],["Justificativa",c.intakeOrigin.historicalReason],["Responsável pelo lançamento",c.intakeOrigin.registeredByName]] : []),
       ["Origem", generatorName(c)],
       ["Endereço de retirada", location(c)],
       [
@@ -95,7 +98,7 @@ export function buildCollectionPdf(
     y = table(
       ["Ação selecionada", "Registro"],
       [
-        [event[0], stamp(event[1])],
+        [event[0], eventStamp(event[0],event[1])],
         [
           "Responsável registrado",
           event[2] ? personName(event[2]) : "Não informado",
@@ -168,7 +171,7 @@ export function buildCollectionPdf(
     ["Etapa registrada", "Data / hora (Fortaleza)", "Responsável"],
     collectionEvents(c).map(([label, date, actor]) => [
       label,
-      stamp(date),
+      eventStamp(label,date),
       actor ? personName(actor) : "Não informado",
     ]),
     y,

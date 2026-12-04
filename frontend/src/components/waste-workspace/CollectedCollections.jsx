@@ -9,7 +9,7 @@ import { Summary, WorkspacePagination } from "../collections/WorkspaceParts";
 import {
   COLLECTION_STAGES,
   quantity,
-  dateLabel,
+  collectionDateLabel,
   shortId,
   materials,
 } from "../../utils/collectionWorkspace";
@@ -318,7 +318,7 @@ function CollectionRow({ c, expanded, toggle, destine, busy }) {
               (c.extraOrder ? "Coleta extra" : "Coleta avulsa")}
           </strong>
           <small className="d-block text-muted">
-            Coleta #{shortId(c.id)} · {dateLabel(c.collectedAt, true)}
+            Coleta #{shortId(c.id)} · {collectionDateLabel(c)}
           </small>
           {c.scheduleId && (
             <small className="d-block text-muted">
@@ -332,7 +332,7 @@ function CollectionRow({ c, expanded, toggle, destine, busy }) {
         </td>
         <td>
           <span className="badge text-bg-light">
-            {c.intakeOrigin?.completedInField ? "Concluída no app · estoque registrado" : COLLECTION_STAGES[c.status]}
+            {c.intakeOrigin?.historical ? "Registro retroativo · estoque registrado" : c.intakeOrigin?.completedInField ? "Concluída no app · estoque registrado" : COLLECTION_STAGES[c.status]}
           </span>
           <small className="d-block text-primary">
             {c.intakeKind === "MIXED_BAG" || c.intakeOrigin?.processingMode === "MIXED_BAG" ? "Sede: acompanhar Triagem e bags" : preliminary ? (c.status === "COLLECTED" ? "Confirmar chegada e conferir os materiais" : "Pesar e conferir os materiais recebidos") : !entries.length ? "Materiais aguardando identificação e pesagem" : entries.some((e) => entryDisposition(e).followUp > 0)

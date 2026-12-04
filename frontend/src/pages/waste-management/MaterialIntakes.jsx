@@ -1,4 +1,5 @@
-import { dateLabel, fieldQuantityPending, quantity } from "../../utils/collectionWorkspace";
+import HistoricalIntakeForm from "../../components/intakes/HistoricalIntakeForm";
+import { dateLabel, collectionDateLabel, historicalStorageKey, fieldQuantityPending, quantity } from "../../utils/collectionWorkspace";
 import { receivingWorkflow } from "../../utils/receivingWorkflow";
 import GeneratorPicker from "../../components/intakes/GeneratorPicker";
 import DelivererPicker from "../../components/intakes/DelivererPicker";
@@ -26,14 +27,16 @@ const array = (r) =>
     : r?.items || r?.routes || r?.drivers || r?.vehicles || [];
 export default function MaterialIntakes() {
   const { admin } = useAdminAuth();
-  return admin?.id ? <Intakes key={admin.id} /> : null;
+  return admin?.id ? <Intakes key={admin.id} owner={admin.id} /> : null;
 }
-function Intakes() {
+function Intakes({owner}) {
+  const [historicalOpen,setHistoricalOpen]=useState(()=>{try{return !!sessionStorage.getItem(historicalStorageKey(owner));}catch{return false;}});
   const navigate = useNavigate();
   const [data, setData] = useState(null),
     [page, setPage] = useState(1),
     [filter, setFilter] = useState(""),
     [cooperativeOnly, setCooperativeOnly] = useState(false),
+    [historicalOnly,setHistoricalOnly]=useState(false),
     [error, setError] = useState(""),
     [notice, setNotice] = useState(""),
     [form, setForm] = useState(null),
@@ -55,13 +58,14 @@ function Intakes() {
                 page: String(page),
                 ...(filter ? { status: filter } : {}),
                 ...(cooperativeOnly ? { performedByCooperative: "true" } : {}),
+                ...(historicalOnly ? {historical:"true"}:{}),
               }),
           ),
         );
       } catch (e) {
         setError(e.message);
       }
-    }, [page, filter, cooperativeOnly]);
+    }, [page, filter, cooperativeOnly,historicalOnly]);
   useEffect(() => {
     void load();
   }, [load]);
@@ -200,9 +204,10 @@ function Intakes() {
         description="Registre entregas na sede e coletas em locais sem cadastro permanente. Depois, separe, pese e encaminhe os materiais pelo fluxo de resíduos."
         actions={
           <>
+            <button className="btn btn-outline-success" disabled={busy || !!form || historicalOpen} onClick={()=>setHistoricalOpen(true)}>Registrar coleta anterior</button>
             <button
               className="btn btn-success"
-              disabled={busy || !!form}
+              disabled={busy || !!form || historicalOpen}
               onClick={() => {
                 setError("");
                 setNotice("");
@@ -213,7 +218,7 @@ function Intakes() {
             </button>
             <button
               className="btn btn-outline-success"
-              disabled={busy || !!form}
+              disabled={busy || !!form || historicalOpen}
               onClick={() => {
                 setError("");
                 setNotice("");
@@ -377,6 +382,7 @@ function Intakes() {
           </fieldset>
         </form>
       )}
+      {historicalOpen&&<HistoricalIntakeForm owner={owner} onSaved={load} onClose={()=>setHistoricalOpen(false)}/>}
       <button
         className="btn btn-outline-secondary mb-3"
         disabled={busy}
@@ -406,21 +412,22 @@ function Intakes() {
         <input type="checkbox" checked={cooperativeOnly} onChange={e => { setCooperativeOnly(e.target.checked); setPage(1); }} />
         Somente coletas efetuadas pela cooperativa
       </label>
+<label className="d-flex gap-2 mb-3"><input type="checkbox" checked={historicalOnly} onChange={e=>{setHistoricalOnly(e.target.checked);setPage(1);}}/>Somente lançamentos retroativos</label>
       <p className="small text-muted">As coletas pesadas e concluídas no app já geram estoque e lotes. O painel dá continuidade somente às coletas com pesagem pendente ou bags misturadas.</p>
       <div className="card p-3 table-responsive">
-        <table className="table">
+        <table className="table" style={{minWidth:850,tableLayout:"fixed"}}>
           <thead>
             <tr>
-              <th>Origem e registro</th>
-              <th>Recebimento e situação</th>
-              <th>Materiais</th>
-              <th>Ações</th>
+              <th style={{width:"28%"}}>Origem e registro</th>
+              <th style={{width:"29%"}}>Recebimento e situação</th>
+              <th style={{width:"23%"}}>Materiais</th>
+              <th style={{width:"20%"}}>Ações</th>
             </tr>
           </thead>
           <tbody>
             {data?.items.map((c) => (
               <tr key={c.id}>
-                <td>
+                <td style={{whiteSpace:"normal",overflowWrap:"anywhere"}}>
                   <strong>
                     {c.intakeOrigin?.name || "Origem não identificada"}
                   </strong>
@@ -434,20 +441,21 @@ function Intakes() {
                     {c.intakeOrigin?.address || "Entrega na sede"}
                     <br />
                     {c.intakeOrigin?.description}
+                    {c.intakeOrigin?.historical && <><br/>Referência: {c.intakeOrigin.historicalReference||"Não informada"}</>}
                     {!!c.intakeOrigin?.catalogMaterials?.length && <><br />Materiais informados: {c.intakeOrigin.catalogMaterials.map(m => m.name).join(", ")} · {c.quantityReviewVersion ? "Conferência registrada" : "A conferir na pesagem"}</>}
                   </small>
                 </td>
-                <td>
-                  <span className={`badge ${c.intakeOrigin?.completedInField ? "text-bg-success" : "text-bg-light"}`}>{c.intakeOrigin?.completedInField ? "Concluída no app · estoque atualizado" : c.intakeOrigin?.processingMode === "MIXED_BAG" && c.intakeKind !== "MIXED_BAG" ? "Sede: receber e triar bag" : c.intakeOrigin?.processingMode === "PENDING_WEIGHT" && !c.quantityReviewVersion ? "Sede: pesagem pendente" : labels[c.status]}</span>
-                  {c.intakeOrigin?.performedBy === "COOPERATIVE" && <small className="d-block">Coletada em {dateLabel(c.collectedAt, true)}<br />Registrada por: {c.intakeOrigin.registeredByName || "Cooperativa"}{c.intakeOrigin.team && <><br />Equipe: {c.intakeOrigin.team}</>}</small>}
+                <td style={{whiteSpace:"normal",overflowWrap:"anywhere"}}>
+                  <span className={`badge ${c.intakeOrigin?.completedInField ? "text-bg-success" : "text-bg-light"}`}>{c.intakeOrigin?.historical ? "Registro retroativo · estoque atualizado" : c.intakeOrigin?.completedInField ? "Concluída no app · estoque atualizado" : c.intakeOrigin?.processingMode === "MIXED_BAG" && c.intakeKind !== "MIXED_BAG" ? "Sede: receber e triar bag" : c.intakeOrigin?.processingMode === "PENDING_WEIGHT" && !c.quantityReviewVersion ? "Sede: pesagem pendente" : labels[c.status]}</span>
+                  {c.intakeOrigin?.performedBy === "COOPERATIVE" && <small className="d-block">Coletada em {collectionDateLabel(c)}<br />Registrada por: {c.intakeOrigin.registeredByName || "Cooperativa"}{c.intakeOrigin.team && <><br />Equipe: {c.intakeOrigin.team}</>}</small>}
                   <br />
-                  {c.intakeOrigin?.completedInField ? "Conferida em campo · sem ação de recebimento pendente" : c.receivedAt
+                  {c.intakeOrigin?.historical ? <><span>Entrada na cooperativa: {collectionDateLabel(c,"receivedAt")}</span><br/><small>Lançada em {dateLabel(c.createdAt,true)}</small></> : c.intakeOrigin?.completedInField ? "Conferida em campo · sem ação de recebimento pendente" : c.receivedAt
                     ? new Date(c.receivedAt).toLocaleString("pt-BR", {
                         timeZone: "America/Fortaleza",
                       })
                     : c.status === "COMPLETED" || c.status === "CANCELLED" ? "Registro encerrado" : "Aguardando tratamento na sede"}
                 </td>
-                <td>
+                <td style={{whiteSpace:"normal",overflowWrap:"anywhere"}}>
                   {c.collectionMaterials.length
                     ? c.collectionMaterials.map((m) => (
                         <div key={m.id}>
@@ -456,7 +464,7 @@ function Intakes() {
                       ))
                     : "Aguardando separação e pesagem"}
                 </td>
-                <td>
+                <td style={{whiteSpace:"normal",overflowWrap:"anywhere"}}>
                   <small className="d-block mb-2">{c.intakeKind === "MIXED_BAG" ? "Acompanhar triagem e lotes" : receivingWorkflow(c).title}</small>
                   <Link
                     className="btn btn-sm btn-success"

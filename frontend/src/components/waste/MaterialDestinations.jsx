@@ -15,6 +15,7 @@ export default function MaterialDestinations({entry,compact=false,showActions=tr
     <summary>{Number(entry.remainingQuantity)>0?'Encaminhamentos registrados':'Destinos e acompanhamento do material'}</summary>
     {active.map(d=><div key={d.id} className="border-start ps-2 my-3">
       <strong>{entry.materialNameSnapshot}</strong> · {quantity(d.quantity,entry.unit)} · {getWasteDestinationTypeLabel(d.type)}
+      {d.metadata?.source==='HISTORICAL_PANEL'&&<div className="text-primary">Coleta anterior com entrada no estoque registrada pelo painel.</div>}
       {d.metadata?.source==='COOPERATIVE_FIELD_APP'&&<div className="text-success">Conferido e encaminhado ao estoque pelo app da cooperativa.</div>}
       {d.type==='STOCK'?<>
         <div>{d.stockLot?.movements?.length?d.stockLot.movements.map(m=><div key={m.id}>{finalKinds[m.kind]} → {m.destinationName||'Destinatário não informado'} · {quantity(m.quantity,entry.unit)} · {dateLabel(m.movementDate)}</div>):['SOLD','DESTINED','DISCARDED'].includes(d.stockLot?.status)?'Saída anterior registrada; destinatário não informado.':'Material em estoque, aguardando saída.'}</div>

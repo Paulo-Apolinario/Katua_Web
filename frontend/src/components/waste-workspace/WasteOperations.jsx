@@ -591,6 +591,7 @@ function DestinationTable({ rows, edit, cancel, busy = false }) {
             <tr key={d.id}>
               <td>
                 <strong>{getWasteDestinationTypeLabel(d.type)}</strong>
+                {d.metadata?.source === "HISTORICAL_PANEL" && <small className="d-block text-primary">Entrada de coleta anterior registrada pelo painel</small>}
                 {d.metadata?.source === "COOPERATIVE_FIELD_APP" && <small className="d-block text-success">Entrada no estoque pelo app da cooperativa</small>}
                 {d.status !== "CANCELLED" && <small className={`d-block ${followUpQuantity(d) > 0 ? "text-primary" : "text-success"}`}>{followUpQuantity(d) > 0 ? "Material em acompanhamento" : "Etapa do material finalizada"}</small>}
                 <div>{entryName(getEntry(d))}</div>

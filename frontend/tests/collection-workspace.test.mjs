@@ -91,3 +91,13 @@ test("Coleta concluída no app não pede novo recebimento; bag exige triagem", a
   const bags=receivingWorkflow({status:"COLLECTED",intakeKind:"PICKUP",intakeOrigin:{processingMode:"MIXED_BAG"}});
   assert.equal(bags.current,"bags");assert.equal(bags.title,"Sede: receber e triar a bag");
 });
+
+test("Coleta histórica preserva data sem inventar horário e mantém conclusão", async () => {
+  const {collectionDateLabel}=await import("../src/utils/collectionWorkspace.js");
+  const {receivingWorkflow}=await import("../src/utils/receivingWorkflow.js");
+  const c={status:"COMPLETED",collectedAt:"2026-11-20T03:00:00Z",receivedAt:"2026-11-21T03:00:00Z",intakeOrigin:{historical:true,historicalCollectionTime:null}};
+  assert.match(collectionDateLabel(c),/20\/11\/2026.*sem horário informado/);
+  assert.match(collectionDateLabel(c,"receivedAt"),/21\/11\/2026.*sem horário informado/);
+  assert.equal(receivingWorkflow(c).title,"Registro retroativo concluído");
+  assert.equal(receivingWorkflow(c).current,"done");
+});
