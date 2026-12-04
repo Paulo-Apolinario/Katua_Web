@@ -1,0 +1,67 @@
+/* Login-only glass theme. No changes to shared authentication/recovery layouts. */
+.katua-login.login-glass {display:flex;align-items:center;justify-content:center;min-height:100vh;min-height:100svh;padding:36px;background:radial-gradient(ellipse at 5% 15%,#9ecbbb80,transparent 45%),radial-gradient(ellipse at 95% 20%,#a5bbd580,transparent 44%),radial-gradient(ellipse at 65% 100%,#c1dccc80,transparent 50%),#e2ede8;color:#1d4437;}
+.login-glass-shell {width:100%;max-width:1280px;display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);border:1px solid #fff;border-radius:30px;background:#ffffff70;box-shadow:0 25px 75px #244b3d17,inset 0 1px 0 #fff;overflow:hidden;}
+.login-glass .katua-login-main {padding:42px 46px;background:linear-gradient(145deg,#ffffffef,#f5faf7ba);min-width:0;}
+.login-glass .katua-login-form {max-width:390px;width:100%;}
+.login-brand {display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:36px;}
+.login-brand img {width:122px;max-height:45px;object-fit:contain;object-position:left;}
+.login-brand>span {font-size:10px;letter-spacing:.12em;font-weight:700;color:#5c7b6d;}
+.login-heading {margin-bottom:22px;}
+.login-welcome-icon {display:inline-flex;padding:12px;border:1px solid #d8e9df;border-radius:14px;background:#ecf6f0;color:#087b55;margin-bottom:17px;}
+.login-eyebrow {font-size:10px;font-weight:750;letter-spacing:.14em;color:#087b55;margin-bottom:9px;}
+.login-glass h1 {font-size:clamp(27px,2.6vw,34px);font-weight:750;letter-spacing:-.04em;line-height:1.2;color:#193d30;margin-bottom:11px;}
+.login-heading>p:last-child {font-size:14px;line-height:1.7;color:#587266;margin:0;}
+.login-glass .katua-login-methods {padding:5px;border:1px solid #d9e7df;background:#e8f1ec;border-radius:13px;gap:5px;margin-bottom:22px;}
+.login-glass .katua-login-methods button {display:flex;align-items:center;justify-content:center;gap:8px;min-height:42px;border:0;border-radius:9px;background:transparent;font-size:13px;font-weight:650;color:#456557;}
+.login-glass .katua-login-methods button[aria-pressed=true] {background:#fff;color:#087b55;box-shadow:0 3px 9px #234b3f13;}
+.login-field {margin-bottom:18px;}
+.login-field label {font-size:13px;font-weight:650;display:block;margin-bottom:8px;color:#284b3c;}
+.login-input-wrap {position:relative;}
+.login-input-icon {position:absolute;left:15px;top:50%;transform:translateY(-50%);color:#759286;pointer-events:none;}
+.login-glass .login-input-wrap input {height:50px;border:1px solid #cedfd5;border-radius:12px;padding-left:44px;padding-right:48px;background:#ffffffc4;color:#193d30;font-size:15px;}
+.login-glass .login-input-wrap input::placeholder {color:#7b8e85;font-size:13px;}
+.login-glass .login-input-wrap input:focus {background:#fff;border-color:#5aa787;box-shadow:0 0 0 3px #0b835f18;}
+.login-password-toggle {display:flex;align-items:center;justify-content:center;position:absolute;right:4px;top:50%;transform:translateY(-50%);width:42px;height:42px;border:0;background:transparent;color:#5e7c6d;border-radius:9px;}
+.login-submit {width:100%;min-height:50px;display:flex;align-items:center;justify-content:center;gap:12px;border:1px solid #087b55;border-radius:12px;background:linear-gradient(120deg,#087b55,#12916a);box-shadow:0 8px 18px #087b5524;color:white;font-size:14px;font-weight:700;}
+.login-submit:hover {background:#066f4c;}
+.login-glass button:disabled {opacity:.6;cursor:wait;}
+.login-forgot {display:block;text-align:center;margin-top:18px;color:#246449;font-size:13px;font-weight:600;text-decoration:underline;text-underline-offset:4px;}
+.login-footer {display:flex;align-items:center;justify-content:center;gap:9px;margin-top:30px;padding-top:20px;border-top:1px solid #dce8df;color:#667e71;font-size:11px;line-height:1.6;}
+.login-footer svg {flex-shrink:0;}
+.login-access-note {font-size:13px;line-height:1.7;padding:12px 14px;background:#e9f4ed;border:1px solid #d7e9df;border-radius:11px;color:#395f4c;}
+.login-glass .katua-login-visual {display:flex;align-items:center;justify-content:center;padding:42px 34px;min-width:0;position:relative;background:radial-gradient(ellipse at 80% 5%,#d0dfefb8,transparent 60%),radial-gradient(ellipse at 0 95%,#97c8ae9e,transparent 65%),#d6e9e2aa;}
+.login-visual-content {width:100%;max-width:570px;position:relative;}
+.login-visual-badge {display:inline-flex;align-items:center;gap:8px;font-size:10px;font-weight:750;letter-spacing:.13em;color:#356d56;padding:9px 12px;background:#ffffff80;border:1px solid #fff;border-radius:30px;}
+.login-visual-badge>span {width:6px;height:6px;background:#078258;border-radius:100%;box-shadow:0 0 0 4px #07825810;}
+.login-glass h2 {font-size:clamp(28px,2.9vw,40px);font-weight:750;line-height:1.18;letter-spacing:-.045em;margin:22px 0 14px;color:#1b4c39;}
+.login-visual-content>p {font-size:14px;line-height:1.75;color:#537464;max-width:460px;margin-bottom:27px;}
+.login-preview {border:1px solid #fff;background:linear-gradient(120deg,#ffffffcf,#f0f7f5b8);box-shadow:0 18px 40px #254b3e14,inset 0 1px 0 #fff;border-radius:21px;padding:22px;}
+.login-preview-heading {display:flex;justify-content:space-between;align-items:center;gap:10px;}
+.login-preview-heading>div>span {font-size:8px;letter-spacing:.12em;font-weight:700;color:#5a816b;}
+.login-preview h3 {font-size:21px;font-weight:750;letter-spacing:-.03em;color:#264b38;margin:6px 0 16px;}
+.login-preview-status {border:1px solid #c9e0d1;padding:6px 9px;border-radius:20px;font-size:9px;white-space:nowrap;color:#346f51;background:#e5f2eaa3;}
+.login-preview-kpis {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:14px;}
+.login-preview-kpis>div {padding:13px 11px;background:#ffffffb8;border:1px solid #fff;border-top:2px solid #81b69a;border-radius:12px;}
+.login-preview-kpis>div:nth-child(2) {border-top-color:#83a9c2;}
+.login-preview-kpis span {display:flex;gap:6px;font-size:9px;line-height:1.4;align-items:center;color:#42674f;}
+.login-preview-kpis svg {flex-shrink:0;}
+.login-preview-kpis strong {display:block;font-size:24px;font-weight:700;color:#1e543c;margin-top:10px;letter-spacing:-.035em;}
+.login-preview-charts {display:grid;grid-template-columns:1.3fr 1fr;gap:12px;}
+.login-preview-charts>div {border:1px solid #fff;border-radius:13px;padding:14px;background:#ffffff99;}
+.login-preview h4 {font-size:11px;font-weight:700;color:#335c44;margin:0 0 7px;}
+.login-preview-evolution>span {font-size:9px;color:#6e8777;}
+.login-preview-bars {height:108px;display:flex;align-items:flex-end;gap:7px;margin-top:18px;border-bottom:1px solid #cddfd2;padding:10px 0 0;background:repeating-linear-gradient(to top,transparent 0 31px,#dbe8de 32px 33px);}
+.login-preview-bars i {flex:1;border-radius:5px 5px 0 0;background:linear-gradient(0deg,#25845c,#68b18c);}
+.login-preview-bars i:nth-child(2n) {background:linear-gradient(0deg,#598ca4,#9dbdd0);}
+.login-preview-materials>div {margin-top:12px;}
+.login-preview-materials span {display:flex;justify-content:space-between;gap:10px;font-size:9px;color:#526f5d;}
+.login-preview-materials>div>div {height:4px;border-radius:5px;background:#e0ece4;margin-top:6px;}
+.login-preview-materials i {display:block;height:100%;background:#7aad93;border-radius:5px;}
+.login-preview-caption {display:block;font-size:9px;text-align:right;color:#748778;margin-top:12px;}
+.login-visual-features {display:flex;gap:16px;flex-wrap:wrap;justify-content:center;margin-top:24px;}
+.login-visual-features span {display:flex;align-items:center;gap:6px;font-size:10px;color:#54745f;}
+@supports(backdrop-filter:blur(16px)){.login-glass-shell{backdrop-filter:blur(16px);}}
+@media(max-width:1100px){.katua-login.login-glass{padding:24px;}.login-glass .katua-login-main{padding:32px;}.login-glass .katua-login-visual{padding:32px 24px;}.login-preview{padding:16px;}.login-preview-kpis span{font-size:9px;}}
+@media(max-width:991.98px){.katua-login.login-glass{padding:24px 20px;}.login-glass-shell{max-width:520px;grid-template-columns:minmax(0,1fr);border-radius:24px;}.login-glass .katua-login-main{padding:32px;align-items:center;}.login-glass .katua-login-visual{display:none!important;}.login-brand{margin-bottom:30px;}.login-glass .login-input-wrap input{font-size:16px;}}
+@media(max-width:400px){.katua-login.login-glass{padding:16px 12px;}.login-glass .katua-login-main{padding:26px 22px;}.login-brand>span{font-size:8px;letter-spacing:.08em;}.login-brand img{width:105px;}.login-glass .katua-login-methods button{font-size:12px;}.login-footer{font-size:10px;}}
+@media(prefers-reduced-motion:reduce){.login-glass *{transition:none!important;}}
