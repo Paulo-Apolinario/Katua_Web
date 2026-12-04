@@ -1,3 +1,5 @@
+import CollectionPages from "../components/collection-pages/CollectionPages";
+import {isCollectionPage} from "../components/collection-pages/collectionRoutes";
 import AgentsProvider from "../components/agents/AgentsProvider";
 import AgentChat from "../components/agents/AgentChat";
 import UsageTracker from '../components/analytics/UsageTracker';
@@ -14,8 +16,9 @@ import { ManagementWorkspace } from "../components/management/ManagementWorkspac
 const AdminWorkspace = () => {
   const [active, setActive] = useState(true);
   const {pathname}=useLocation();
+  const collectionPage=isCollectionPage(pathname);
   return (
-    <div className={`katua-admin${pathname === "/" ? " katua-admin--dashboard" : ""}`}>
+    <div className={`katua-admin${pathname === "/" ? " katua-admin--dashboard" : ""}${collectionPage ? " katua-admin--collections" : ""}`}>
       <UsageTracker />
       <HeadTags />
       <Sidebar active={active} setActive={setActive} />
@@ -24,7 +27,7 @@ const AdminWorkspace = () => {
         <div className="custom-container">
           <ManagementWorkspace>
             <PanelReadNotice />
-            <Outlet />
+            {collectionPage ? <CollectionPages><Outlet /></CollectionPages> : <Outlet />}
           </ManagementWorkspace>
         </div>
       </main>

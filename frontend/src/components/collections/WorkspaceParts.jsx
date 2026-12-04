@@ -111,7 +111,7 @@ export function MaterialTable({ items, estimated = false }) {
 }
 export function Summary({ cards }) {
   return (
-    <div className="row g-3 mb-4">
+    <div className="row g-3 mb-4 collection-summary">
       {cards.map(([title, value]) => (
         <div className="col-sm-6 col-xl-3" key={title}>
           <div className="card p-3 h-100">
