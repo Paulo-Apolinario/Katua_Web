@@ -67,3 +67,19 @@ test("Atribuição detecta manutenção e equipe incompatível em rota", () => {
   assert.match(assignmentProblem({ ...form, routeId: "" }, opts), /motorista/);
   assert.match(assignmentProblem({ ...form, driverId: "" }, opts), /equipe/);
 });
+
+test("Coleta da cooperativa distingue quantidade pendente de zero conferido", async () => {
+  const { fieldQuantityPending, canReceiveMixedBag } = await import("../src/utils/collectionWorkspace.js");
+  const c = { status: "RECEIVED", intakeKind: "PICKUP", intakeOrigin: { performedBy: "COOPERATIVE", fieldRegistration: true }, quantityReviewVersion: 0, collectionMaterials: [{ id: "oil", nameSnapshot: "Óleo", unit: "LITER", quantity: 0, reportedQuantity: null }] };
+  assert.equal(fieldQuantityPending(c.collectionMaterials[0], c), true);
+  assert.equal(materials(c)[0].value, null);
+  assert.deepEqual(unitTotals([c]), []);
+  assert.equal(canReceiveMixedBag(c), false);
+  c.quantityReviewVersion = 1;
+  assert.equal(fieldQuantityPending(c.collectionMaterials[0], c), false);
+  assert.equal(materials(c)[0].value, 0);
+  assert.equal(canReceiveMixedBag({status:"RECEIVED",intakeKind:"PICKUP",collectionMaterials:[],totalWeightKg:0}), true);
+  assert.equal(canReceiveMixedBag({status:"RECEIVED",intakeKind:"PICKUP",collectionMaterials:[],totalWeightKg:0,quantityReviewVersion:1}), false);
+  assert.equal(canReceiveMixedBag({status:"CANCELLED"}), false);
+  assert.equal(canReceiveMixedBag({status:"RECEIVED",intakeKind:"MIXED_BAG"}), false);
+});

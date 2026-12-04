@@ -131,6 +131,19 @@ export function quantity(value, unit) {
     ? `${n.toLocaleString("pt-BR", { maximumFractionDigits: 3 })} ${UNIT_LABELS[unit] || text(unit) || "(unidade não informada)"}`
     : "Não informada";
 }
+// A blank field quantity is stored as zero until the physical conference.
+export const fieldQuantityPending = (material, collection) =>
+  collection.intakeOrigin?.performedBy === "COOPERATIVE" &&
+  collection.intakeOrigin?.fieldRegistration === true &&
+  !collection.quantityReviewVersion &&
+  material.reportedQuantity == null && Number(material.quantity) === 0;
+export const canReceiveMixedBag = (collection) =>
+  collection.intakeKind !== "MIXED_BAG" &&
+  ["COLLECTED", "RECEIVED"].includes(collection.status) &&
+  !collection.quantityReviewVersion &&
+  !(collection.collectionMaterials || []).length &&
+  !(collection.collectionWasteEntries || []).length &&
+  Number(collection.totalWeightKg || 0) === 0;
 export function materials(item, estimated = false) {
   const source = estimated
     ? item.requestedMaterials
@@ -150,7 +163,7 @@ export function materials(item, estimated = false) {
         "Material não informado",
       value: estimated
         ? (m.estimatedQuantity ?? m.quantity ?? m.quantityKg)
-        : (m.quantity ?? m.quantityKg),
+        : fieldQuantityPending(m, item) ? null : (m.quantity ?? m.quantityKg),
       unit:
         m.unit ||
         m.proposedMaterial?.unit ||

@@ -127,7 +127,7 @@ export default function CollectionQuantityReview({
       {editable && (
         <p className="text-muted small">
           Etapa de conferência e triagem após o recebimento físico. O valor
-          informado pelo catador será preservado. Ao salvar, os envolvidos
+          informado em campo será preservado. Ao salvar, os envolvidos
           receberão um aviso no aplicativo.
         </p>
       )}

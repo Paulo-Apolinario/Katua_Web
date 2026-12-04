@@ -11,6 +11,7 @@ import {
   quantity,
   dateLabel,
   shortId,
+  materials,
 } from "../../utils/collectionWorkspace";
 import { downloadCsv } from "../../utils/wasteReports";
 const stages = [
@@ -87,7 +88,7 @@ export default function CollectedCollections({ editor, revision }) {
                 rows.flatMap((c) =>
                   c.collectionWasteEntries.map((e) => [
                     c.id,
-                    c.bin?.name || c.generator?.name || "Coleta extra / avulsa",
+                    c.intakeOrigin?.name || c.bin?.name || c.generator?.name || "Coleta extra / avulsa",
                     c.collectedAt,
                     COLLECTION_STAGES[c.status],
                     e.materialNameSnapshot,
@@ -166,6 +167,7 @@ export default function CollectedCollections({ editor, revision }) {
               <option value="GENERATOR">Geradores</option>
               <option value="EXTRA">O.C.s extras</option>
               <option value="OTHER">Outras origens</option>
+              <option value="COOPERATIVE">Coletas pela cooperativa</option>
             </select>
           </div>
           <div className="col-md-4 d-flex align-items-end">
@@ -299,6 +301,7 @@ const entryLots = (entry) => [
 ];
 function CollectionRow({ c, expanded, toggle, destine, busy }) {
   const entries = c.collectionWasteEntries,
+    preliminary = ["COLLECTED", "RECEIVED", "SORTING"].includes(c.status) && c.intakeOrigin?.performedBy === "COOPERATIVE" && !c.quantityReviewVersion,
     editable =
       ["RECEIVED", "SORTING"].includes(c.status) && c.quantityReviewVersion > 0;
   return (
@@ -306,7 +309,7 @@ function CollectionRow({ c, expanded, toggle, destine, busy }) {
       <tr>
         <td>
           <strong>
-            {c.bin?.name ||
+            {c.intakeOrigin?.name || c.bin?.name ||
               c.bin?.binId ||
               c.generator?.companyName ||
               c.generator?.name ||
@@ -323,7 +326,7 @@ function CollectionRow({ c, expanded, toggle, destine, busy }) {
             </small>
           )}
           <small>
-            {c.collector?.name || "Responsável não informado"}
+            {c.intakeOrigin?.performedBy === "COOPERATIVE" ? `Cooperativa · ${c.intakeOrigin.registeredByName || "Registro da equipe"}` : c.collector?.name || "Responsável não informado"}
             {c.route?.name ? " · " + c.route.name : ""}
           </small>
         </td>
@@ -332,7 +335,7 @@ function CollectionRow({ c, expanded, toggle, destine, busy }) {
             {COLLECTION_STAGES[c.status]}
           </span>
           <small className="d-block text-primary">
-            {entries.some((e) => entryDisposition(e).followUp > 0)
+            {c.intakeKind === "MIXED_BAG" ? "Acompanhar pesagens em Triagem e bags" : preliminary ? (c.status === "COLLECTED" ? "Confirmar chegada e conferir os materiais" : "Pesar e conferir os materiais recebidos") : !entries.length ? "Materiais aguardando identificação e pesagem" : entries.some((e) => entryDisposition(e).followUp > 0)
               ? "Materiais em acompanhamento"
               : entries.every((e) => Number(e.remainingQuantity) <= 0)
                 ? "Etapa dos materiais finalizada"
@@ -346,8 +349,8 @@ function CollectionRow({ c, expanded, toggle, destine, busy }) {
           </small>
         </td>
         <td>
-          <strong>{units(entries, "remainingQuantity")}</strong>
-          {entries.every((entry) => Number(entry.remainingQuantity) <= 0) &&
+          <strong>{c.intakeKind === "MIXED_BAG" && !c.quantityReviewVersion ? "A triar nas bags" : preliminary ? "A conferir na sede" : units(entries, "remainingQuantity")}</strong>
+          {!preliminary && entries.length > 0 && entries.every((entry) => Number(entry.remainingQuantity) <= 0) &&
             entries.map((entry) => (
               <MaterialDestinations key={entry.id} entry={entry} compact />
             ))}
@@ -379,7 +382,14 @@ function CollectionRow({ c, expanded, toggle, destine, busy }) {
         <tr>
           <td colSpan={4}>
             <div className="waste-material-cards">
-              {entries.map((e) => (
+              {preliminary && <div className="alert alert-info">
+                <strong>Materiais informados em campo · sem estoque gerado</strong>
+                <p>{c.intakeOrigin.description || "Confira a identificação e a pesagem na sede."}</p>
+                <ul>{materials(c).map(m => <li key={m.id}>{m.name}: {m.value == null ? "Quantidade a conferir" : quantity(m.value, m.unit)}</li>)}</ul>
+                {!c.collectionMaterials?.length && <p>Sem quantidades por material. Abra Continuar atendimento para registrar o recebimento e a pesagem.</p>}
+              </div>}
+
+              {!preliminary && entries.map((e) => (
                 <article className="border rounded p-3" key={e.id}>
                   <strong>{e.materialNameSnapshot}</strong>
                   <div className="small mt-2">

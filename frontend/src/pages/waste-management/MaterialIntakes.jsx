@@ -1,3 +1,5 @@
+import { dateLabel, fieldQuantityPending, quantity } from "../../utils/collectionWorkspace";
+import { receivingWorkflow } from "../../utils/receivingWorkflow";
 import GeneratorPicker from "../../components/intakes/GeneratorPicker";
 import DelivererPicker from "../../components/intakes/DelivererPicker";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -18,7 +20,6 @@ const labels = {
   COMPLETED: "Concluído",
   CANCELLED: "Cancelado",
 };
-const units = { KG: "kg", TON: "t", LITER: "L", UNIT: "un", CUBIC_METER: "m³" };
 const array = (r) =>
   Array.isArray(r)
     ? r
@@ -32,6 +33,7 @@ function Intakes() {
   const [data, setData] = useState(null),
     [page, setPage] = useState(1),
     [filter, setFilter] = useState(""),
+    [cooperativeOnly, setCooperativeOnly] = useState(false),
     [error, setError] = useState(""),
     [notice, setNotice] = useState(""),
     [form, setForm] = useState(null),
@@ -52,13 +54,14 @@ function Intakes() {
               new URLSearchParams({
                 page: String(page),
                 ...(filter ? { status: filter } : {}),
+                ...(cooperativeOnly ? { performedByCooperative: "true" } : {}),
               }),
           ),
         );
       } catch (e) {
         setError(e.message);
       }
-    }, [page, filter]);
+    }, [page, filter, cooperativeOnly]);
   useEffect(() => {
     void load();
   }, [load]);
@@ -399,6 +402,11 @@ function Intakes() {
           ))}
         </select>
       </label>
+      <label className="d-flex gap-2 mb-3 align-items-center">
+        <input type="checkbox" checked={cooperativeOnly} onChange={e => { setCooperativeOnly(e.target.checked); setPage(1); }} />
+        Somente coletas efetuadas pela cooperativa
+      </label>
+      <p className="small text-muted">As coletas feitas no app entram sem aprovação de ordem extra. Confirme a chegada, confira os materiais e encaminhe os saldos para estoque ou triagem.</p>
       <div className="card p-3 table-responsive">
         <table className="table">
           <thead>
@@ -417,7 +425,7 @@ function Intakes() {
                     {c.intakeOrigin?.name || "Origem não identificada"}
                   </strong>
                   <div>
-                    {c.intakeKind === "DIRECT"
+                    {c.intakeKind === "MIXED_BAG" ? "Coleta da cooperativa · Triagem e bags" : c.intakeKind === "DIRECT"
                       ? c.generatorId ? "Entrega do gerador na cooperativa" : "Entrega direta na cooperativa"
                       : c.intakeOrigin?.performedBy === "COOPERATIVE" ? "Coleta efetuada pela cooperativa" : "Coleta em endereço avulso"}{" "}
                     · #{c.id.slice(-8).toUpperCase()}
@@ -431,6 +439,7 @@ function Intakes() {
                 </td>
                 <td>
                   {labels[c.status]}
+                  {c.intakeOrigin?.performedBy === "COOPERATIVE" && <small className="d-block">Coletada em {dateLabel(c.collectedAt, true)}<br />Registrada por: {c.intakeOrigin.registeredByName || "Cooperativa"}{c.intakeOrigin.team && <><br />Equipe: {c.intakeOrigin.team}</>}</small>}
                   <br />
                   {c.receivedAt
                     ? new Date(c.receivedAt).toLocaleString("pt-BR", {
@@ -442,15 +451,16 @@ function Intakes() {
                   {c.collectionMaterials.length
                     ? c.collectionMaterials.map((m) => (
                         <div key={m.id}>
-                          {m.nameSnapshot}: {Number(m.quantity)} {units[m.unit]}
+                          {m.nameSnapshot}: {fieldQuantityPending(m, c) ? "Quantidade a conferir" : quantity(m.quantity, m.unit)}
                         </div>
                       ))
                     : "Aguardando separação e pesagem"}
                 </td>
                 <td>
+                  <small className="d-block mb-2">{c.intakeKind === "MIXED_BAG" ? "Acompanhar triagem e lotes" : receivingWorkflow(c).title}</small>
                   <Link
                     className="btn btn-sm btn-success"
-                    to={"/waste-list?coleta=" + encodeURIComponent(c.id)}
+                    to={c.intakeKind === "MIXED_BAG" ? (c.intakeOrigin?.mixedBagId ? `/mixed-bags/${encodeURIComponent(c.intakeOrigin.mixedBagId)}` : "/mixed-bags") : "/waste-list?coleta=" + encodeURIComponent(c.id)}
                   >
                     {c.status === "COMPLETED"
                       ? "Acompanhar materiais"
@@ -464,7 +474,7 @@ function Intakes() {
           </tbody>
         </table>
         {data && !data.items.length && (
-          <p>Nenhuma entrada avulsa nesta situação.</p>
+          <p>Nenhuma entrada ou coleta corresponde aos filtros.</p>
         )}
         <div className="d-flex gap-3 align-items-center">
           <button

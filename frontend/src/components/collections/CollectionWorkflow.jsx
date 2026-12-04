@@ -12,6 +12,9 @@ import {
   generatorName,
   location,
   COLLECTION_STAGES,
+  dateLabel,
+  materials,
+  canReceiveMixedBag,
 } from "../../utils/collectionWorkspace";
 import CollectionStageActions from "./CollectionStageActions";
 import CollectionQuantityReview from "./CollectionQuantityReview";
@@ -80,6 +83,11 @@ export default function CollectionWorkflow({
       reportBusy(false);
     }
   }
+  if (c.intakeKind === "MIXED_BAG") return <section className="receiving-workflow">
+    <h3>Material em Triagem e bags</h3>
+    <p>Esta coleta está vinculada a um recebimento de bags. Faça as pesagens e acompanhe os lotes na triagem, mantendo o mesmo registro de origem.</p>
+    <Link className="btn btn-success" to={c.intakeOrigin?.mixedBagId ? `/mixed-bags/${encodeURIComponent(c.intakeOrigin.mixedBagId)}` : "/mixed-bags"}>Acompanhar triagem e lotes</Link>
+  </section>;
   return (
     <section className="receiving-workflow" aria-label="Passos do recebimento">
       <div className="receiving-origin mb-3">
@@ -132,13 +140,24 @@ export default function CollectionWorkflow({
           </button>
         </div>
       )}
-      {c.intakeOrigin?.performedBy === "COOPERATIVE" && <p className="alert alert-info">Coleta efetuada pela cooperativa. Sem atribuição automática de produção individual.</p>}
+      {c.intakeOrigin?.performedBy === "COOPERATIVE" && <div className="alert alert-info">
+        <strong>Coleta efetuada pela cooperativa · sem aprovação de ordem extra</strong>
+        <p className="mb-1">Coletada em {dateLabel(c.collectedAt, true)} · Registrada por {c.intakeOrigin.registeredByName || "Cooperativa"}</p>
+        {c.intakeOrigin.team && <p className="mb-1">Equipe informada: {c.intakeOrigin.team}</p>}
+        <small>Sem atribuição automática de produção individual. O registro em campo não cria estoque ou lotes.</small>
+      </div>}
       {c.intakeKind === "DIRECT" && c.generatorId && <p className="alert alert-info">Material entregue diretamente pelo gerador na cooperativa.</p>}
       {(c.intakeOrigin?.description || c.intakeOrigin?.catalogMaterials?.length > 0) && <div className="alert alert-light border">
         <strong>Materiais informados na coleta</strong>
         {!!c.intakeOrigin?.catalogMaterials?.length && <p className="mb-1">{c.intakeOrigin.catalogMaterials.map(m => m.name).join(", ")}</p>}
         {c.intakeOrigin?.description && <p className="mb-1">{c.intakeOrigin.description}</p>}
+        {!c.quantityReviewVersion && !!c.collectionMaterials?.length && <ul className="mb-1">{materials(c).map(m => <li key={m.id}>{m.name}: {m.value == null ? "Quantidade a conferir" : quantity(m.value, m.unit)}</li>)}</ul>}
         <small>Identificação preliminar. As quantidades são registradas na pesagem e conferência.</small>
+      </div>}
+      {canReceiveMixedBag(c) && <div className="alert alert-light border">
+        <strong>O material chegou misturado em bags?</strong>
+        <p className="mb-2">Registre o peso bruto e a tara em Triagem e bags, selecionando esta coleta pelo código #{String(c.id).slice(-8).toUpperCase()}. A triagem formará os lotes por material. Não crie uma segunda entrada para o mesmo material.</p>
+        <Link className="btn btn-sm btn-outline-success" to="/mixed-bags">Abrir Triagem e bags</Link>
       </div>}
       <fieldset
         disabled={stale || receiving || working}

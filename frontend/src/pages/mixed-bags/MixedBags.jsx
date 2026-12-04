@@ -145,9 +145,7 @@ function ReceiveForm({ context, onClose }) {
     <section className="card p-4 mb-4">
       <h2 className="h5">Receber bag misturada</h2>
       <p className="small text-muted">
-        Use para material ainda não recebido no sistema. Se já existe uma coleta
-        sem peso informado ou um recebimento de bags em aberto, selecione-o
-        abaixo.
+        Use para material misturado ainda sem materiais ou pesos registrados por tipo. Se já existe uma coleta (inclusive com chegada confirmada) ou um recebimento de bags em aberto, selecione-o abaixo para não duplicar a entrada.
       </p>
       <form onSubmit={submit}>
         <div className="row g-3">
@@ -230,7 +228,7 @@ function ReceiveForm({ context, onClose }) {
                   {c.intakeKind === "MIXED_BAG"
                     ? "Recebimento de bags"
                     : "Coleta sem peso"}{" "}
-                  · {c.generator?.name || c.route?.name || c.id.slice(-8)}
+                  · {c.intakeOrigin?.name || c.generator?.name || c.route?.name || "Origem não informada"} · #{c.id.slice(-8).toUpperCase()}
                 </option>
               ))}
             </select>
