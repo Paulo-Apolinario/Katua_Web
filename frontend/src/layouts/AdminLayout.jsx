@@ -1,3 +1,4 @@
+import "../components/settings/settingsGlass.css";
 import "../components/management/materialReportsGlass.css";
 import "../components/management/staffGlass.css";
 import "../components/management/logisticsGlass.css";
@@ -22,13 +23,14 @@ const AdminWorkspace = () => {
   const [active, setActive] = useState(true);
   const {pathname}=useLocation();
   const collectionPage=isCollectionPage(pathname);
+  const settingsPage=managementModule(pathname)?.id === "settings";
   const materialReportsPage=["materials","reports"].includes(managementModule(pathname)?.id);
   const staffPage=["drivers","collectors"].includes(managementModule(pathname)?.id);
   const logisticsPage=["vehicles","routes"].includes(managementModule(pathname)?.id);
   const generatorPage=["generator-list","create-generator","edit-generator","generator-documents","generator-history"].includes(pathname.split("/").filter(Boolean)[0])||pathname==="/quick-registration/generator";
   const pevPage=["bin-list","create-bin","edit-bin"].includes(pathname.split("/").filter(Boolean)[0]);
   return (
-    <div className={`katua-admin${pathname === "/" ? " katua-admin--dashboard" : ""}${collectionPage ? " katua-admin--collections" : ""}${pevPage ? " katua-admin--pevs" : ""}${generatorPage ? " katua-admin--generators" : ""}${logisticsPage ? " katua-admin--logistics" : ""}${staffPage ? " katua-admin--staff" : ""}${materialReportsPage ? " katua-admin--material-reports" : ""}`}>
+    <div className={`katua-admin${pathname === "/" ? " katua-admin--dashboard" : ""}${collectionPage ? " katua-admin--collections" : ""}${pevPage ? " katua-admin--pevs" : ""}${generatorPage ? " katua-admin--generators" : ""}${logisticsPage ? " katua-admin--logistics" : ""}${staffPage ? " katua-admin--staff" : ""}${materialReportsPage ? " katua-admin--material-reports" : ""}${settingsPage ? " katua-admin--settings" : ""}`}>
       <UsageTracker />
       <HeadTags />
       <Sidebar active={active} setActive={setActive} />

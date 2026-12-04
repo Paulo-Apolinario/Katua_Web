@@ -1,4 +1,6 @@
-import { useEffect, useId, useState } from "react";
+import {Building2,ShieldCheck,Mail,BellRing,SlidersHorizontal,History} from "lucide-react";
+const sectionIcons={company:Building2,account:ShieldCheck,smtp:Mail,alerts:BellRing,preferences:SlidersHorizontal,history:History};
+import { createElement, useEffect, useId, useState } from "react";
 import { Link, useNavigate } from "react-router";
 import toast from "react-hot-toast";
 import { settingsApi as api } from "../../services/settingService";
@@ -273,7 +275,7 @@ export default function SettingsWorkspace({ kind }) {
                 (key === kind ? "btn-success" : "btn-outline-secondary")
               }
             >
-              {s.title}
+              {createElement(sectionIcons[key],{size:19,"aria-hidden":true})}{s.title}
             </Link>
           ))}
         </nav>

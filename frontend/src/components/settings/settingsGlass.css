@@ -1,0 +1,26 @@
+/* Configuration screens share the panel theme while keeping security controls intact. */
+.katua-admin.katua-admin--settings .management-nav {grid-template-columns:repeat(3,minmax(0,1fr));}
+.katua-admin--settings .management-nav svg {flex-shrink:0;color:inherit;}
+.katua-admin--settings .settings-workspace {max-width:1560px;min-width:0;}
+.katua-admin--settings .settings-context {background:linear-gradient(120deg,#e8f5ecd9,#ffffffe0);border:1px solid #c5dfcf;border-left:4px solid #198754;border-radius:13px;padding:15px 18px;box-shadow:inset 0 1px 0 #fff;}
+.katua-admin--settings .settings-workspace .settings-context strong {color:#244e37;}
+.katua-admin--settings .settings-workspace .settings-context :is(span,small) {color:#486653;}
+.katua-admin--settings .settings-workspace .settings-grid {grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:18px;}
+.katua-admin--settings .settings-workspace .settings-field {min-width:0;}
+.katua-admin--settings .settings-workspace .settings-check {padding:9px 11px;border:1px solid #d1e2d7;border-radius:9px;background:#ffffff80;align-items:flex-start;line-height:1.5;}
+.katua-admin--settings .settings-check input {flex-shrink:0;margin-top:2px;accent-color:#198754;}
+.katua-admin--settings .settings-workspace .settings-actions {padding-top:16px;border-top:1px solid #d1e2d7;gap:10px;}
+.katua-admin--settings .settings-workspace .settings-map {border:1px solid #bdd6c5;border-radius:15px;box-shadow:0 5px 14px #234b3d10;}
+.katua-admin--settings .settings-workspace .settings-logo {border:1px solid #d3e4d9;border-radius:13px;background:#fff;padding:12px;}
+.katua-admin--settings .settings-workspace .settings-alert {box-shadow:inset 0 1px 0 #fff,0 8px 20px #24452d12;}
+.katua-admin--settings .settings-workspace .table-responsive {max-width:100%;}
+.katua-admin--settings .settings-workspace :is(input,select,textarea) {min-width:0;}
+.katua-admin--settings .settings-workspace .text-warning {color:#805a17!important;}
+.katua-admin--settings .settings-workspace :is(input:disabled,select:disabled,textarea:disabled) {background:#edf3ef;color:#607365;opacity:1;}
+@media(max-width:767px){
+ .katua-admin.katua-admin--settings .management-nav {grid-template-columns:repeat(2,minmax(0,1fr));}
+ .katua-admin--settings .settings-workspace .settings-grid {grid-template-columns:minmax(0,1fr);}
+ .katua-admin--settings .settings-actions>* {flex:1 1 150px;}
+ .katua-admin--settings .settings-workspace .table {min-width:680px;}
+ .katua-admin--settings .settings-workspace .settings-map {height:280px;}
+}
