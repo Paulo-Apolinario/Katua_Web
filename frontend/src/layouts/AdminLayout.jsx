@@ -17,8 +17,9 @@ const AdminWorkspace = () => {
   const [active, setActive] = useState(true);
   const {pathname}=useLocation();
   const collectionPage=isCollectionPage(pathname);
+  const pevPage=["bin-list","create-bin","edit-bin"].includes(pathname.split("/").filter(Boolean)[0]);
   return (
-    <div className={`katua-admin${pathname === "/" ? " katua-admin--dashboard" : ""}${collectionPage ? " katua-admin--collections" : ""}`}>
+    <div className={`katua-admin${pathname === "/" ? " katua-admin--dashboard" : ""}${collectionPage ? " katua-admin--collections" : ""}${pevPage ? " katua-admin--pevs" : ""}`}>
       <UsageTracker />
       <HeadTags />
       <Sidebar active={active} setActive={setActive} />

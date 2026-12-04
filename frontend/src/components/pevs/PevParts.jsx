@@ -1,4 +1,6 @@
-import { Link, NavLink } from "react-router";
+import { Link, NavLink, useLocation } from "react-router";
+import {MapPinned,Plus,Inbox} from "lucide-react";
+import "./pevGlass.css";
 import HeadTags from "../HeadTags";
 import { useAdminAuth } from "../../context/AdminAuthContext";
 import { STATES } from "./pevUtils";
@@ -8,42 +10,21 @@ export function PevScope({ children }) {
   return admin?.id ? <div key={admin.id}>{children}</div> : null;
 }
 export function PevPage({ title, description, actions, children }) {
+  const {pathname}=useLocation();
+  const formPage=pathname.startsWith('/create-bin')||pathname.startsWith('/edit-bin');
   return (
     <section className="container-fluid py-4 pev-workspace">
       <HeadTags title={`${title} | KATUÁ`} />
-      <div className="pev-eyebrow">KATUÁ · PONTOS DE ENTREGA VOLUNTÁRIA</div>
-      <header className="d-flex justify-content-between align-items-start flex-wrap gap-3 mt-2 mb-4">
-        <div>
-          <h1 className="h3 fw-bold">{title}</h1>
-          <p className="text-muted mb-0">{description}</p>
-        </div>
-        <div className="d-flex gap-2 flex-wrap">{actions}</div>
-      </header>
-      <nav className="d-flex gap-2 flex-wrap mb-4" aria-label="Gestão de PEVs">
-        <NavLink
-          end
-          className={({ isActive }) =>
-            `btn btn-sm ${isActive ? "btn-success" : "btn-outline-secondary"}`
-          }
-          to="/bin-list"
-        >
-          Pontos cadastrados
-        </NavLink>
-        <NavLink
-          className={({ isActive }) =>
-            `btn btn-sm ${isActive ? "btn-success" : "btn-outline-secondary"}`
-          }
-          to="/create-bin"
-        >
-          Cadastrar PEV
-        </NavLink>
-        <a
-          className="btn btn-sm btn-outline-secondary"
-          href="#pev-app-requests"
-        >
-          Pedidos pelo App
-        </a>
+      <div className="pev-eyebrow"><MapPinned size={17} aria-hidden="true"/> KATUÁ · PONTOS DE ENTREGA VOLUNTÁRIA</div>
+      <nav className="pev-page-nav mb-4" aria-label="Gestão de PEVs">
+        <NavLink end className={({isActive})=>'pev-page-link'+(isActive?' active':'')} to="/bin-list"><MapPinned size={20} aria-hidden="true"/>Pontos cadastrados</NavLink>
+        <NavLink className={({isActive})=>'pev-page-link'+(isActive?' active':'')} to="/create-bin"><Plus size={20} aria-hidden="true"/>Cadastrar PEV</NavLink>
+        <a className="pev-page-link" href={formPage?'/bin-list#pev-app-requests':'#pev-app-requests'}><Inbox size={20} aria-hidden="true"/>Pedidos pelo App</a>
       </nav>
+      <header className="pev-page-header d-flex justify-content-between align-items-start flex-wrap gap-3 mt-2 mb-4">
+        <div className="pev-page-heading"><h1 className="h3 fw-bold">{title}</h1><p className="text-muted mb-0">{description}</p></div>
+        <div className="pev-page-actions d-flex gap-2 flex-wrap">{actions}</div>
+      </header>
       {children}
     </section>
   );

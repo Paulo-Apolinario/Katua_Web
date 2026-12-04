@@ -588,7 +588,7 @@ try {
         fullPage: true,
       });
       await page
-        .locator("section")
+        .locator("section.card")
         .filter({
           has: page.getByRole("heading", {
             name: "2. Endereço e localização no mapa",
