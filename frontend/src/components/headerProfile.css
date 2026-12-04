@@ -1,0 +1,11 @@
+/* The header must own a stacking context above the glass page surfaces.
+   Keep it below Bootstrap modals and the mobile sidebar overlay. */
+.katua-admin > .header { position:relative;z-index:1020;overflow:visible; }
+.katua-admin > .header .nav { overflow:visible; }
+.header-profile-toggle { border:0;background:transparent;display:flex;align-items:center;min-height:44px;border-radius:12px; }
+.header-profile-toggle:focus-visible { outline:3px solid #16835d;outline-offset:3px; }
+.katua-admin .header-profile-menu { min-width:250px;max-width:calc(100vw - 32px);padding:8px;background:linear-gradient(120deg,#fff,#f0f8f4);border-radius:15px;box-shadow:0 14px 36px #153e342e; }
+.katua-admin .header-profile-menu .dropdown-item { min-height:44px;padding:10px 12px;border-radius:9px;white-space:normal;color:#234f40;font-size:14px; }
+.katua-admin .header-profile-menu .dropdown-item:hover,.katua-admin .header-profile-menu .dropdown-item:focus { background:#dcefe5;color:#075a3d; }
+.katua-admin .header-profile-menu svg { flex-shrink:0; }
+@media(max-width:991.98px){.katua-admin > .header { position:sticky;top:0; }}

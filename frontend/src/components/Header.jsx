@@ -1,3 +1,4 @@
+import "./headerProfile.css";
 import InboxBell from "./InboxBell";
 import useProfileImage from "../hooks/useProfileImage";
 import { PanelRight, LogOut, Settings, UserRoundPen } from "lucide-react";
@@ -46,7 +47,7 @@ const Header = ({ active, setActive }) => {
 
         {admin?.role === "COOPERATIVE" && <li className="nav-item ms-auto me-3"><InboxBell key={admin.id} /></li>}
         <li className={`nav-item dropdown ${admin?.role === "COOPERATIVE" ? "" : "ms-auto"}`}>
-          <a className="nav-link text-dark" data-bs-toggle="dropdown" href="#">
+          <button type="button" className="nav-link text-dark header-profile-toggle" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Abrir menu do perfil">
             <span>
               {userImage ? (
                 <img
@@ -70,9 +71,9 @@ const Header = ({ active, setActive }) => {
             <span className="fs-15 fw-500 text-muted ms-2 d-none d-lg-inline-block">
               {userName}
             </span>
-          </a>
+          </button>
 
-          <ul className="dropdown-menu border-0 mt-2">
+          <ul className="dropdown-menu dropdown-menu-end header-profile-menu border-0 mt-2">
             {admin?.role !== "MUNICIPAL_MANAGER" && (
               <>
                 <li>
