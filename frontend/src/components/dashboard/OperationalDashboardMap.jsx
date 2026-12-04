@@ -41,9 +41,11 @@ export default function OperationalDashboardMap({ points, base, truncated }) {
   useEffect(() => {
     const m = L.map(root.current, {
       scrollWheelZoom: false,
+      zoomControl: false,
       zoomAnimation: false,
       fadeAnimation: false,
     }).setView([-14, -51], 4);
+    L.control.zoom({zoomInTitle:"Aproximar mapa",zoomOutTitle:"Afastar mapa"}).addTo(m);
     map.current = m;
     layer.current = L.layerGroup().addTo(m);
     L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
@@ -103,6 +105,8 @@ export default function OperationalDashboardMap({ points, base, truncated }) {
     if (bounds.length)
       map.current.fitBounds(bounds, { padding: [35, 35], maxZoom: 14 });
   }, [valid, base]);
+  const totalPages=Math.max(1,Math.ceil(filtered.length/10)),visiblePage=Math.min(page,totalPages);
+  async function fullscreen(){setGpsError("");if(!wrapper.current?.requestFullscreen){setGpsError("Tela cheia indisponível neste navegador.");return;}try{await wrapper.current.requestFullscreen();}catch{setGpsError("Tela cheia indisponível neste navegador.");}}
   function fit() {
     const bounds = valid.map((p) => [Number(p.latitude), Number(p.longitude)]);
     if (located(base))
@@ -175,7 +179,7 @@ export default function OperationalDashboardMap({ points, base, truncated }) {
           <p>Geradores, PEVs e sede com coordenadas cadastradas.</p>
         </div>
         <div className="d-flex gap-2 flex-wrap align-items-start">
-          <button className="btn btn-outline-success btn-sm" onClick={fit}>
+          <button className="btn btn-outline-success btn-sm" disabled={!valid.length&&!located(base)} onClick={fit}>
             Enquadrar pontos
           </button>
           <button
@@ -187,13 +191,7 @@ export default function OperationalDashboardMap({ points, base, truncated }) {
           </button>
           <button
             className="btn btn-outline-secondary btn-sm"
-            onClick={() =>
-              wrapper.current
-                .requestFullscreen?.()
-                .catch(() =>
-                  setGpsError("Tela cheia indisponível neste navegador."),
-                )
-            }
+            onClick={fullscreen}
           >
             Ampliar mapa
           </button>
@@ -284,7 +282,8 @@ export default function OperationalDashboardMap({ points, base, truncated }) {
         <span style={{ color: "#7845a1" }}><LocateFixed aria-hidden="true" /> Sua posição nesta leitura</span>
       </div>
       <p className="small">Não representa rastreamento da equipe nem trajeto rodoviário.</p>
-      <div className="table-responsive">
+      <div className="table-responsive" role="region" aria-label="Lista de pontos do mapa" tabIndex={0}>
+        <p className="dashboard-table-scroll-hint">Deslize a tabela para acessar a localização e as ações.</p>
         <table className="table">
           <caption>
             Pontos do mapa, inclusive cadastros sem coordenadas.
@@ -298,7 +297,7 @@ export default function OperationalDashboardMap({ points, base, truncated }) {
             </tr>
           </thead>
           <tbody>
-            {filtered.slice((page - 1) * 10, page * 10).map((p) => (
+            {filtered.slice((visiblePage - 1) * 10, visiblePage * 10).map((p) => (
               <tr key={p.kind + p.id}>
                 <td>
                   {p.name}
@@ -342,20 +341,20 @@ export default function OperationalDashboardMap({ points, base, truncated }) {
       </div>
       <div className="d-flex justify-content-between align-items-center flex-wrap gap-2">
         <span>
-          Página {page} de {Math.max(1, Math.ceil(filtered.length / 10))}
+          Página {visiblePage} de {totalPages}
         </span>
         <div className="d-flex gap-2">
           <button
             className="btn btn-sm btn-outline-secondary"
-            disabled={page === 1}
-            onClick={() => setPage((p) => p - 1)}
+            disabled={visiblePage === 1}
+            onClick={() => setPage(visiblePage - 1)}
           >
             Anterior
           </button>
           <button
             className="btn btn-sm btn-outline-secondary"
-            disabled={page * 10 >= filtered.length}
-            onClick={() => setPage((p) => p + 1)}
+            disabled={visiblePage >= totalPages}
+            onClick={() => setPage(visiblePage + 1)}
           >
             Próxima
           </button>

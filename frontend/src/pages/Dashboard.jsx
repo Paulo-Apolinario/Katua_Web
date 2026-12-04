@@ -1,397 +1,77 @@
-import { useLiveRefresh } from "../hooks/useLiveRefresh";
-import { COLLECTION_STAGES } from "../utils/collectionWorkspace";
-import OperationalOverviewCards from "../components/dashboard/OperationalOverviewCards";
-import { useEffect, useRef, useState } from "react";
-import { Link } from "react-router";
-import {
-  BarChart,
-  Bar,
-  CartesianGrid,
-  ResponsiveContainer,
-  Tooltip,
-  XAxis,
-  YAxis,
-} from "recharts";
-import { apiRequest } from "../services/apiClient";
-import HeadTags from "../components/HeadTags";
-import {
-  ManagementWorkspace,
-  ManagementHeader,
-} from "../components/management/ManagementWorkspace";
-import {
-  civilToday,
-  unitsLabel,
-  dateLabel,
-  num,
-  percentChange,
-} from "../components/reports/reportModel";
-import OperationalDashboardMap from "../components/dashboard/OperationalDashboardMap";
-import "../components/dashboard/dashboard.css";
-const defaults = () => ({
-  start: civilToday().slice(0, 7) + "-01",
-  end: civilToday(),
-});
-export default function Dashboard() {
-  const [query, setQuery] = useState(defaults),
-    [draft, setDraft] = useState(defaults),
-    [data, setData] = useState(null),
-    [loading, setLoading] = useState(true),
-    [error, setError] = useState(""),
-    [refresh, setRefresh] = useState(0),
-    [unit, setUnit] = useState("KG");
-  const previousQuery = useRef(null);
-  useLiveRefresh(() => setRefresh(n => n + 1), { paused: loading });
-  useEffect(() => {
-    const abort = new AbortController();
-    let active = true;
-    setLoading(true);
-    const signature = JSON.stringify(query);
-    if (previousQuery.current !== signature) setData(null);
-    previousQuery.current = signature;
-    setError("");
-    apiRequest("/dashboard/overview?" + new URLSearchParams(query), {
-      signal: abort.signal,
-    })
-      .then((r) => {
-        if (active) setData(r.data);
-      })
-      .catch((e) => {
-        if (active)
-          setError(
-            e.error || e.message || "Não foi possível carregar o painel.",
-          );
-      })
-      .finally(() => {
-        if (active) setLoading(false);
-      });
-    return () => {
-      active = false;
-      abort.abort();
-    };
-  }, [query, refresh]);
-  const today = civilToday(),
-    reportQuery = new URLSearchParams(query).toString();
-  const units = {
-    KG: "kg",
-    TON: "t",
-    LITER: "L",
-    UNIT: "un",
-    CUBIC_METER: "m³",
-  };
-  const table = (rows, caption) => (
-    <div className="table-responsive">
-      <table className="table">
-        <caption>{caption}</caption>
-        <thead>
-          <tr>
-            <th>Origem e operação</th>
-            <th>Situação</th>
-            <th>Data de referência</th>
-            <th>Quantidade</th>
-            <th>Ação</th>
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map((c) => (
-            <tr key={c.id}>
-              <td>
-                <strong>{c.name}</strong>
-                <small className="d-block">
-                  {c.origin} · {c.city}
-                </small>
-                <small>
-                  {c.route} · {c.vehicle}
-                </small>
-              </td>
-              <td>{c.operationLabel || COLLECTION_STAGES[c.status] || c.status}</td>
-              <td>{dateLabel(c.date)}</td>
-              <td>{unitsLabel(c.units)}</td>
-              <td>
-                <Link className="btn btn-sm btn-outline-success align-self-center" to={"/waste-list?coleta=" + encodeURIComponent(c.id)}>Conferir coleta</Link>
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-      {!rows.length && <p>Nenhuma operação encontrada nesta seção.</p>}
-    </div>
-  );
-  return (
-    <ManagementWorkspace>
-      <div className="dashboard-workspace">
-        <HeadTags title="Painel operacional" />
-        <ManagementHeader
-          title={
-            data
-              ? "Painel operacional · " + data.cooperative.name
-              : "Painel operacional"
-          }
-          description="Prioridades do dia, fluxo de resíduos e pontos da cooperativa."
-          eyebrow="Centro operacional"
-          hideNavigation
-          actions={
-            <button
-              className="btn btn-outline-success"
-              disabled={loading}
-              onClick={() => setRefresh((n) => n + 1)}
-            >
-              Atualizar dados
-            </button>
-          }
-        />
-        <p className="text-muted">
-          {new Date(today + "T12:00:00-03:00").toLocaleDateString("pt-BR", {
-            weekday: "long",
-            day: "numeric",
-            month: "long",
-            year: "numeric",
-            timeZone: "America/Fortaleza",
-          })}
-          {data ? " · Atualizado em " + dateLabel(data.generatedAt) : ""}
-        </p>
-        {error && (
-          <section role="alert" className="alert alert-danger">
-            {error}
-            <button
-              className="btn btn-outline-danger btn-sm ms-3"
-              onClick={() => setRefresh((n) => n + 1)}
-            >
-              Tentar novamente
-            </button>
-          </section>
-        )}
-        <OperationalOverviewCards refresh={refresh} />
-        {loading ? (
-          <section role="status" className="card p-4">
-            Carregando painel operacional...
-          </section>
-        ) : (
-          data && (
-            <>
-              <section className="card p-4 mb-4">
-                <div className="d-flex justify-content-between align-items-center flex-wrap gap-3">
-                  <div>
-                    <h2>Central de atenção</h2>
-                    <p>
-                      {data.operational.openAlerts
-                        ? `${data.operational.openAlerts} aviso(s) aberto(s), sendo ${data.operational.criticalAlerts} prioritário(s), sem os adiados.`
-                        : "Nenhum aviso aberto registrado na central neste momento."}
-                    </p>
-                    <small className="text-muted">
-                      A central reavalia as condições ao abrir e a cada minuto
-                      com a API ativa. Ausência de avisos não substitui a
-                      conferência dos registros.
-                    </small>
-                  </div>
-                  <Link className="btn btn-outline-success" to="/system-alerts">
-                    Conferir pendências
-                  </Link>
-                </div>
-              </section>
-              <section className="card p-4 mb-4">
-                <div className="d-flex justify-content-between flex-wrap gap-2">
-                  <div>
-                    <h2>Agenda de hoje</h2>
-                    <p>
-                      Coletas com programação para{" "}
-                      {today.split("-").reverse().join("/")}, no fuso do Ceará.
-                      Não usa criação como agendamento.
-                    </p>
-                  </div>
-                  <Link className="btn btn-sm btn-outline-success align-self-center" to="/operational-calendar">Abrir calendário</Link>
-                </div>
-                {table(
-                  data.todayRows,
-                  "Programação do dia; prioridade à conferência operacional.",
-                )}
-                {data.todayTruncated && (
-                  <p className="alert alert-warning">
-                    Exibidas as primeiras 50 operações. Consulte a lista de
-                    coletas para ver todas.
-                  </p>
-                )}
-              </section>
-              <section className="card p-4 mb-4">
-                <h2>Resultados por período</h2>
-                <p>
-                  O período abaixo afeta os resultados e os gráficos. Os cartões
-                  operacionais acima e o estoque representam a situação atual.
-                </p>
-                <form
-                  onSubmit={(e) => {
-                    e.preventDefault();
-                    setQuery({ ...draft });
-                  }}
-                  className="dashboard-filter-grid mb-4"
-                >
-                  <label>
-                    Data inicial
-                    <input
-                      className="form-control"
-                      type="date"
-                      required
-                      value={draft.start}
-                      onChange={(e) =>
-                        setDraft((p) => ({ ...p, start: e.target.value }))
-                      }
-                    />
-                  </label>
-                  <label>
-                    Data final
-                    <input
-                      className="form-control"
-                      type="date"
-                      required
-                      value={draft.end}
-                      onChange={(e) =>
-                        setDraft((p) => ({ ...p, end: e.target.value }))
-                      }
-                    />
-                  </label>
-                  <button
-                    className="btn btn-success align-self-end"
-                    type="submit"
-                  >
-                    Aplicar período
-                  </button>
-                </form>
-                <div className="dashboard-kpis">
-                  <div className="dashboard-metric">
-                    <span>Coletas executadas no período</span>
-                    <strong>{num(data.period.summary.executed)}</strong>
-                  </div>
-                  <div className="dashboard-metric">
-                    <span>Quantidades coletadas</span>
-                    <strong>{unitsLabel(data.period.summary.units)}</strong>
-                  </div>
-                  <div className="dashboard-metric">
-                    <span>Executadas sem quantidade</span>
-                    <strong>{num(data.period.summary.missingQuantity)}</strong>
-                  </div>
-                  <div className="dashboard-metric">
-                    <span>Variação da massa equivalente</span>
-                    <strong>
-                      {data.period.previous
-                        ? percentChange(
-                            data.period.summary.massKg,
-                            data.period.previous.massKg,
-                          )
-                        : "Não disponível"}
-                    </strong>
-                  </div>
-                </div>
-                <p className="small text-muted mt-3">
-                  Comparação com período anterior de mesma duração. Massa
-                  equivalente considera apenas kg e toneladas; litros e unidades
-                  ficam separados. Não significa comprovação de reciclagem.
-                </p>
-                <Link className="btn btn-sm btn-outline-success align-self-center" to={"/analytics-dashboard?" + reportQuery}>
-                  Abrir análise completa e exportações →
-                </Link>
-              </section>
-              <section className="dashboard-two-columns mb-4">
-                <div className="card p-4">
-                  <h2>Evolução das quantidades coletadas</h2>
-                  <label className="mb-3">
-                    Unidade de visualização
-                    <select
-                      className="form-select"
-                      value={unit}
-                      onChange={(e) => setUnit(e.target.value)}
-                    >
-                      {Object.entries(units).map(([v, l]) => (
-                        <option key={v} value={v}>
-                          {l}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
-                  {data.period.series.length ? (
-                    <ResponsiveContainer width="100%" height={260}>
-                      <BarChart
-                        data={data.period.series.map((s) => ({
-                          date: s.date,
-                          quantity: s.units[unit] ?? 0,
-                        }))}
-                      >
-                        <CartesianGrid strokeDasharray="3 3" />
-                        <XAxis dataKey="date" />
-                        <YAxis />
-                        <Tooltip
-                          formatter={(v) => num(v) + " " + units[unit]}
-                        />
-                        <Bar
-                          dataKey="quantity"
-                          fill="#176944"
-                          name="Quantidade"
-                          isAnimationActive={false}
-                        />
-                      </BarChart>
-                    </ResponsiveContainer>
-                  ) : (
-                    <p>Não há movimentações datadas no período.</p>
-                  )}
-                  <p className="small text-muted">
-                    Dias sem essa unidade aparecem sem movimento dessa medida.
-                    Ausências de pesagem são informadas separadamente.
-                  </p>
-                </div>
-                <div className="card p-4">
-                  <h2>Estoque e fluxo</h2>
-                  <p>Posição atual disponível e reservada:</p>
-                  <strong className="fs-4">{unitsLabel(data.stock)}</strong>
-                  <hr />
-                  <p>Saldo atual sem destinação:</p>
-                  <strong className="fs-5">
-                    {unitsLabel(data.operational.pendingUnits)}
-                  </strong>
-                  <p className="small text-muted mt-3">
-                    Coleta, destinação e estoque são etapas do mesmo fluxo. As
-                    quantidades não são somadas como produção adicional.
-                  </p>
-                  <div className="d-flex gap-2 flex-wrap">
-                    <Link
-                      className="btn btn-outline-success"
-                      to="/collected-waste"
-                    >
-                      Destinar resíduos
-                    </Link>
-                    <Link
-                      className="btn btn-outline-secondary"
-                      to="/waste-type-reports?stage=STOCK"
-                    >
-                      Consultar estoque
-                    </Link>
-                  </div>
-                </div>
-              </section>
-              <div className="mb-4">
-                <OperationalDashboardMap
-                  points={data.map.points}
-                  base={data.cooperative}
-                  truncated={data.map.truncated}
-                />
-              </div>
-              <section className="card p-4 mb-4">
-                <h2>Últimos registros de coletas</h2>
-                <p>
-                  Até oito registros, por data de criação. Esta ordem não
-                  representa necessariamente a última execução em campo.
-                </p>
-                {table(data.recent, "Registros recentes para conferência.")}
-              </section>
-              <details className="card p-4">
-                <summary>Critérios e qualidade dos dados</summary>
-                <ul>
-                  {data.period.warnings.map((w) => (
-                    <li key={w}>{w}</li>
-                  ))}
-                </ul>
-              </details>
-            </>
-          )
-        )}
-      </div>
-    </ManagementWorkspace>
-  );
+import {createElement,useEffect,useRef,useState} from 'react';
+import {Link} from 'react-router';
+import {Area,AreaChart,CartesianGrid,ResponsiveContainer,Tooltip,XAxis,YAxis} from 'recharts';
+import {ArrowDownToLine,ArrowUpRight,BarChart3,CalendarDays,ChartNoAxesCombined,CheckCheck,ClipboardList,Layers3,MapPinned,Package,RefreshCw,ShieldAlert,TrendingUp} from 'lucide-react';
+import {useAdminAuth} from '../context/AdminAuthContext';
+import {useLiveRefresh} from '../hooks/useLiveRefresh';
+import {COLLECTION_STAGES} from '../utils/collectionWorkspace';
+import {apiRequest} from '../services/apiClient';
+import HeadTags from '../components/HeadTags';
+import OperationalOverviewCards from '../components/dashboard/OperationalOverviewCards';
+import OperationalDashboardMap from '../components/dashboard/OperationalDashboardMap';
+import {civilToday,unitsLabel,dateLabel,num,percentChange} from '../components/reports/reportModel';
+import '../components/dashboard/dashboard.css';
+const defaults=()=>({start:civilToday().slice(0,7)+'-01',end:civilToday()});
+const unitLabels={KG:'kg',TON:'t',LITER:'L',UNIT:'un',CUBIC_METER:'m³'};
+function AttentionCard({data}){
+ return <section className="card dashboard-attention" aria-label="Central de atenção">
+  <div className="dashboard-section-label"><ShieldAlert size={17} aria-hidden="true"/>PRIORIDADES</div>
+  <h2>Central de atenção</h2>
+  <p>Condições sinalizadas para a cooperativa neste momento.</p>
+  <div className="dashboard-alert-numbers"><div><strong>{num(data.operational.openAlerts)}</strong><span>Avisos abertos</span></div><div><strong>{num(data.operational.criticalAlerts)}</strong><span>Prioritários</span></div></div>
+  <p className="dashboard-attention-note">{data.operational.openAlerts?`${data.operational.openAlerts} aviso(s) aberto(s), sendo ${data.operational.criticalAlerts} prioritário(s), sem os adiados.`:'Nenhum aviso aberto registrado na central neste momento.'}</p>
+  <Link className="btn btn-outline-success" to="/system-alerts">Conferir pendências <ArrowUpRight size={16} aria-hidden="true"/></Link>
+  <small>A central reavalia as condições ao abrir e a cada minuto com a API ativa. Ausência de avisos não substitui a conferência dos registros.</small>
+ </section>;
+}
+export default function Dashboard(){const {admin}=useAdminAuth();return admin?.id?<DashboardContent key={admin.id}/>:null;}
+function DashboardContent(){
+ const [query,setQuery]=useState(defaults),[draft,setDraft]=useState(defaults),[data,setData]=useState(null),[loading,setLoading]=useState(true),[error,setError]=useState(''),[refresh,setRefresh]=useState(0),[unit,setUnit]=useState('KG');
+ const previousQuery=useRef(null),days=(Date.parse(draft.end)-Date.parse(draft.start))/86400000;
+ const periodInvalid=!draft.start||!draft.end||!Number.isFinite(days)||days<0||days>365;
+ useLiveRefresh(()=>setRefresh(n=>n+1),{paused:loading});
+ useEffect(()=>{const abort=new AbortController();let active=true;setLoading(true);const signature=JSON.stringify(query);if(previousQuery.current!==signature)setData(null);previousQuery.current=signature;setError('');
+ apiRequest('/dashboard/overview?'+new URLSearchParams(query),{signal:abort.signal,suppressReadNotice:true}).then(r=>{if(active)setData(r.data);}).catch(e=>{if(active)setError(e.error||e.message||'Não foi possível carregar o painel.');}).finally(()=>{if(active)setLoading(false);});return()=>{active=false;abort.abort();};},[query,refresh]);
+ const today=civilToday(),reportQuery=new URLSearchParams(query).toString();
+ function quickPeriod(length){const end=civilToday(),start=length?new Date(Date.parse(end+'T12:00:00Z')-(length-1)*86400000).toISOString().slice(0,10):end.slice(0,7)+'-01';const range={start,end};setDraft(range);setQuery(range);}
+ const table=(rows,caption)=><div className="table-responsive" role="region" aria-label={caption} tabIndex={0}><p className="dashboard-table-scroll-hint">Deslize a tabela para ver quantidades e ações.</p><table className="table"><caption>{caption}</caption><thead><tr><th>Origem e operação</th><th>Situação</th><th>Data de referência</th><th>Quantidade</th><th>Ação</th></tr></thead><tbody>{rows.map(c=><tr key={c.id}><td><strong>{c.name}</strong><small className="d-block">{c.origin} · {c.city}</small><small>{c.route} · {c.vehicle}</small></td><td><span className={'dashboard-status dashboard-status--'+String(c.status).toLowerCase()}>{c.operationLabel||COLLECTION_STAGES[c.status]||c.status}</span></td><td>{dateLabel(c.date)}</td><td className="dashboard-table-quantity">{unitsLabel(c.units)}</td><td><Link className="btn btn-sm btn-outline-success align-self-center" to={'/waste-list?coleta='+encodeURIComponent(c.id)}>Conferir coleta <ArrowUpRight size={14} aria-hidden="true"/></Link></td></tr>)}</tbody></table>{!rows.length&&<div className="dashboard-empty"><ClipboardList size={24} aria-hidden="true"/><p>Nenhuma operação encontrada nesta seção.</p></div>}</div>;
+ const quickActions=[{icon:ArrowDownToLine,title:'Registrar entrada',description:'Coleta atual ou anterior',to:'/material-intakes'},{icon:ClipboardList,title:'Acompanhar coletas',description:'Atendimentos e execução',to:'/waste-list'},{icon:Package,title:'Estoque e lotes',description:'Saldos e movimentações',to:'/waste-stock'},{icon:ChartNoAxesCombined,title:'Relatórios da operação',description:'Indicadores e exportações',to:'/analytics-dashboard?'+reportQuery}];
+ return <div className="dashboard-workspace dashboard-glass">
+  <HeadTags title="Painel geral"/>
+  <header className="dashboard-hero">
+   <div className="dashboard-hero-copy"><div className="dashboard-section-label"><span className="dashboard-brand-dot"/>KATUÁ · CENTRO OPERACIONAL</div><h1>{data?'Painel geral · '+data.cooperative.name:'Painel geral'}</h1><p>Da coleta ao destino, sua operação em uma visão.</p><div className="dashboard-hero-date"><CalendarDays size={15} aria-hidden="true"/><span>{new Date(today+'T12:00:00-03:00').toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long',year:'numeric',timeZone:'America/Fortaleza'})}</span></div></div>
+   <div className="dashboard-hero-actions"><button className="btn btn-success" disabled={loading} onClick={()=>setRefresh(n=>n+1)}><RefreshCw size={16} aria-hidden="true"/>Atualizar dados</button><span>{data?'Última consulta: '+dateLabel(data.generatedAt):'Consultando informações da cooperativa'}</span></div>
+  </header>
+  {error&&<section role="alert" className="alert alert-danger">{error}{data&&<p className="mb-0 mt-2">Exibindo a última consulta válida, de {dateLabel(data.generatedAt)}. Os dados podem estar desatualizados.</p>}<button className="btn btn-outline-danger btn-sm mt-2" onClick={()=>setRefresh(n=>n+1)}>Tentar novamente</button></section>}
+  <nav className="dashboard-shortcuts" aria-label="Atalhos da operação">{quickActions.map(({icon:Icon,...a})=><Link to={a.to} className="dashboard-shortcut" key={a.title}><span className="dashboard-shortcut-icon">{createElement(Icon,{size:20,'aria-hidden':true})}</span><span><strong>{a.title}</strong><small>{a.description}</small></span><ArrowUpRight size={16} aria-hidden="true"/></Link>)}</nav>
+  <div className="dashboard-section-intro"><div><span className="dashboard-section-label">ACOMPANHAMENTO</span><h2>Sua operação agora</h2></div><span className="dashboard-snapshot-tag"><span/>Situação atual</span></div>
+  <OperationalOverviewCards refresh={refresh} aside={data?<AttentionCard data={data}/>:null}/>
+  <section className="card dashboard-period" aria-label="Período dos resultados">
+   <div className="dashboard-period-heading"><span className="dashboard-section-label">RESULTADOS</span><h2>Período dos resultados</h2><p>Filtra os resultados e o gráfico. Agenda, estoque e mapa representam o momento atual.</p><div className="dashboard-period-presets" role="group" aria-label="Períodos rápidos"><button type="button" onClick={()=>quickPeriod(0)}>Este mês</button><button type="button" onClick={()=>quickPeriod(7)}>Últimos 7 dias</button><button type="button" onClick={()=>quickPeriod(30)}>Últimos 30 dias</button></div></div>
+   <form className="dashboard-filter-grid" onSubmit={e=>{e.preventDefault();if(!periodInvalid)setQuery({...draft});}}><label>Data inicial<input className="form-control" type="date" required value={draft.start} onChange={e=>setDraft(p=>({...p,start:e.target.value}))}/></label><label>Data final<input className="form-control" type="date" required value={draft.end} onChange={e=>setDraft(p=>({...p,end:e.target.value}))}/></label><button className="btn btn-success align-self-end" type="submit" disabled={periodInvalid}>Aplicar período</button></form>
+   {periodInvalid&&<p role="alert" className="text-danger mt-2 mb-0">Selecione datas em ordem e um período de até 366 dias.</p>}
+  </section>
+  {loading&&data&&<p role="status" className="small text-muted">Atualizando painel sem interromper sua consulta…</p>}
+  {loading&&!data?<section role="status" className="card dashboard-loading"><RefreshCw size={22} aria-hidden="true"/>Carregando painel operacional...</section>:data&&<>
+   <section className="dashboard-results" aria-label="Resultados por período"><div className="dashboard-section-intro"><div><span className="dashboard-section-label">DESEMPENHO</span><h2>Resultados por período</h2></div><Link to={'/analytics-dashboard?'+reportQuery} className="dashboard-text-link">Abrir análise completa e exportações <ArrowUpRight size={16} aria-hidden="true"/></Link></div>
+    <div className="dashboard-kpis dashboard-result-grid">
+     <article className="dashboard-metric"><CheckCheck size={19} aria-hidden="true"/><span>Coletas executadas no período</span><strong>{num(data.period.summary.executed)}</strong><small>Execuções registradas</small></article>
+     <article className="dashboard-metric"><Layers3 size={19} aria-hidden="true"/><span>Quantidades coletadas</span><strong>{unitsLabel(data.period.summary.units)}</strong><small>Medidas em suas unidades</small></article>
+     <article className="dashboard-metric"><ClipboardList size={19} aria-hidden="true"/><span>Executadas sem quantidade</span><strong>{num(data.period.summary.missingQuantity)}</strong><small>Identificação de pesagem pendente</small></article>
+     <article className="dashboard-metric"><TrendingUp size={19} aria-hidden="true"/><span>Variação da massa equivalente</span><strong>{data.period.previous?percentChange(data.period.summary.massKg,data.period.previous.massKg):'Não disponível'}</strong><small>Período anterior de mesma duração</small></article>
+    </div><p className="dashboard-data-note">Massa equivalente considera apenas kg e toneladas; litros e unidades ficam separados. Não significa comprovação de reciclagem.</p>
+   </section>
+   <section className="dashboard-two-columns dashboard-analysis-grid">
+    <section className="card dashboard-chart-card"><div className="dashboard-card-heading"><div><span className="dashboard-section-label">HISTÓRICO</span><h2>Evolução das quantidades coletadas</h2></div><span className="dashboard-icon-badge"><BarChart3 size={20} aria-hidden="true"/></span></div><label className="dashboard-unit-select">Unidade de visualização<select aria-label="Unidade de visualização" className="form-select" value={unit} onChange={e=>setUnit(e.target.value)}>{Object.entries(unitLabels).map(([v,l])=><option key={v} value={v}>{l}</option>)}</select></label>
+     {data.period.series.some(s=>Number(s.units[unit]||0)>0)?<div className="dashboard-chart"><ResponsiveContainer width="100%" height={280}><AreaChart data={data.period.series.map(s=>({date:s.date,quantity:s.units[unit]??0}))} margin={{top:12,right:12,left:0,bottom:0}}><defs><linearGradient id="dashboard-area-fill" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#0c8964" stopOpacity={0.25}/><stop offset="100%" stopColor="#0c8964" stopOpacity={0.01}/></linearGradient></defs><CartesianGrid stroke="#e1ebe6" strokeDasharray="3 5" vertical={false}/><XAxis dataKey="date" tickFormatter={v=>v.slice(8,10)+'/'+v.slice(5,7)} tickLine={false} axisLine={false} tick={{fill:'#60746c',fontSize:11}} minTickGap={28}/><YAxis tickLine={false} axisLine={false} tick={{fill:'#60746c',fontSize:11}} width={48}/><Tooltip formatter={v=>num(v)+' '+unitLabels[unit]} labelFormatter={v=>v.slice(8,10)+'/'+v.slice(5,7)+'/'+v.slice(0,4)} contentStyle={{borderRadius:12,border:'1px solid #d6e5dc',boxShadow:'0 8px 24px #123a2510'}}/><Area type="linear" dataKey="quantity" stroke="#087d59" strokeWidth={2.5} fill="url(#dashboard-area-fill)" name="Quantidade" isAnimationActive={false} activeDot={{r:5,strokeWidth:3,stroke:'#fff'}}/></AreaChart></ResponsiveContainer></div>:<div className="dashboard-empty dashboard-empty-chart"><BarChart3 size={30} aria-hidden="true"/><p>Não há quantidades em {unitLabels[unit]} neste período.</p></div>}
+     <p className="dashboard-data-note">Dias sem essa unidade aparecem sem movimento dessa medida. Ausências de pesagem são informadas separadamente.</p>
+    </section>
+    <section className="card dashboard-stock-card"><div className="dashboard-card-heading"><div><span className="dashboard-section-label">MATERIAIS</span><h2>Estoque e fluxo</h2></div><span className="dashboard-icon-badge"><Package size={20} aria-hidden="true"/></span></div><div className="dashboard-stock-amount"><span>Posição atual disponível e reservada</span><strong>{unitsLabel(data.stock)}</strong><Link className="dashboard-text-link" to="/waste-stock">Consultar estoque <ArrowUpRight size={15} aria-hidden="true"/></Link></div><div className="dashboard-flow-amount"><span>Saldo conferido a encaminhar</span><strong>{unitsLabel(data.operational.pendingUnits)}</strong><Link className="btn btn-outline-success" to="/collected-waste">Destinar resíduos <ArrowUpRight size={16} aria-hidden="true"/></Link></div><p className="dashboard-data-note">Coleta, destinação e estoque são etapas do mesmo fluxo. As quantidades não são somadas como produção adicional.</p></section>
+   </section>
+   <section className="card dashboard-agenda"><div className="dashboard-card-heading"><div><div className="dashboard-section-label"><CalendarDays size={16} aria-hidden="true"/>PROGRAMAÇÃO</div><h2>Agenda de hoje</h2><p>Coletas com programação para {today.split('-').reverse().join('/')}, no fuso do Ceará. Não usa criação como agendamento.</p></div><Link className="btn btn-outline-success" to="/operational-calendar">Abrir calendário <ArrowUpRight size={16} aria-hidden="true"/></Link></div>{table(data.todayRows,'Programação do dia; prioridade à conferência operacional.')}{data.todayTruncated&&<p className="alert alert-warning">Exibidas as primeiras 50 operações. Consulte a lista de coletas para ver todas.</p>}</section>
+   <div className="dashboard-map-section"><div className="dashboard-section-intro"><div><span className="dashboard-section-label"><MapPinned size={16} aria-hidden="true"/>TERRITÓRIO</span><h2>Os pontos da sua cooperativa</h2></div></div><OperationalDashboardMap points={data.map.points} base={data.cooperative} truncated={data.map.truncated}/></div>
+   <section className="card dashboard-recent"><div className="dashboard-card-heading"><div><span className="dashboard-section-label">REGISTROS</span><h2>Últimos registros de coletas</h2><p>Até oito registros, por data de criação. Esta ordem não representa necessariamente a última execução em campo.</p></div><span className="dashboard-icon-badge"><ClipboardList size={20} aria-hidden="true"/></span></div>{table(data.recent,'Registros recentes para conferência.')}</section>
+   <details className="card dashboard-quality"><summary>Critérios e qualidade dos dados</summary><ul>{data.period.warnings.map(w=><li key={w}>{w}</li>)}</ul></details>
+  </>}
+ </div>;
 }

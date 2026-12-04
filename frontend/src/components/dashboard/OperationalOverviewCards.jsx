@@ -1,8 +1,11 @@
-import { useEffect, useState } from "react";
+import {ClipboardList,Truck,PackageCheck,Recycle} from "lucide-react";
+import { createElement, useEffect, useRef, useState } from "react";
 import { Link } from "react-router";
 import { apiRequest } from "../../services/apiClient";
 import { unitsLabel, dateLabel } from "../reports/reportModel";
-export default function OperationalOverviewCards({ refresh }) {
+export default function OperationalOverviewCards({ refresh, aside }) {
+  const detailsRef=useRef(null);
+  function openSection(value){setSection(value);detailsRef.current?.focus({preventScroll:true});detailsRef.current?.scrollIntoView({behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"instant":"smooth",block:"start"});}
   const [data, setData] = useState(null),
     [error, setError] = useState(""),
     [loading, setLoading] = useState(true),
@@ -13,7 +16,7 @@ export default function OperationalOverviewCards({ refresh }) {
     const abort = new AbortController();
     setLoading(true);
     setError("");
-    apiRequest("/dashboard/operations", { signal: abort.signal })
+    apiRequest("/dashboard/operations", { signal: abort.signal, suppressReadNotice: true })
       .then((r) => {
         if (alive) setData(r.data);
       })
@@ -29,12 +32,6 @@ export default function OperationalOverviewCards({ refresh }) {
       abort.abort();
     };
   }, [refresh, revision]);
-  useEffect(() => {
-    const timer = setInterval(() => {
-      if (document.visibilityState === "visible") setRevision((n) => n + 1);
-    }, 30000);
-    return () => clearInterval(timer);
-  }, []);
   if (!data)
     return (
       <section
@@ -54,29 +51,29 @@ export default function OperationalOverviewCards({ refresh }) {
     );
   const cards = [
     {
-      label: "Solicitações pendentes",
+      label: "Solicitações pendentes",icon:ClipboardList,tone:"amber",
       value: data.requested,
       description: `${data.requestSources.schedules} agendamento(s) · ${data.requestSources.pevPoints} PEV(s) · ${data.requestSources.extraOrders} O.C.(s)`,
-      action: () => setSection("pending"),
+      action: () => openSection("pending"),
       labelAction: "Ver pendências",
     },
     {
-      label: "Operações em campo",
+      label: "Operações em campo",icon:Truck,tone:"blue",
       value: data.inProgress,
       description: data.fieldSources
         ? `${data.fieldSources.fixedRoutes} rota(s) fixa(s) · ${data.fieldSources.otherRoutes} outra(s) rota(s) · ${data.fieldSources.collections} coleta(s) individual(is) em campo`
         : `${data.scheduled} ponto(s) aguardando saída`,
-      action: () => setSection("field"),
+      action: () => openSection("field"),
       labelAction: "Ver operação",
     },
     {
-      label: "Aguardando recebimento",
+      label: "Aguardando recebimento",icon:PackageCheck,tone:"teal",
       value: data.awaitingReceipt,
       description: "Coletas realizadas em campo, ainda não recebidas",
       href: "/collected-waste?stage=receipt",
     },
     {
-      label: "Aguardando destinação",
+      label: "Aguardando destinação",icon:Recycle,tone:"green",
       value: data.pendingDestination,
       description: `${data.pendingEntries} entrada(s) · ${Object.values(data.pendingUnits).some((v) => v > 0) ? unitsLabel(data.pendingUnits) + " em saldo" : "saldo em movimentação intermediária"}${data.intermediateEntries ? " · " + data.intermediateEntries + " intermediária(s)" : ""}`,
       href: "/collected-waste?stage=destination",
@@ -84,12 +81,14 @@ export default function OperationalOverviewCards({ refresh }) {
   ];
   return (
     <>
+      {error&&<p role="alert" className="alert alert-warning">{error} Exibindo a última consulta válida, de {dateLabel(data.generatedAt)}.</p>}
       <section
         className="dashboard-kpis mb-3"
         aria-label="Situação atual da operação"
       >
-        {cards.map((c) => (
-          <article className="card p-4" key={c.label}>
+        {cards.map(({icon:Icon,...c}) => (
+          <article className={`card dashboard-operational-kpi dashboard-tone--${c.tone}`} key={c.label}>
+            <span className="dashboard-kpi-icon">{createElement(Icon,{size:21,'aria-hidden':true})}</span>
             <h2>{c.label}</h2>
             <strong className="dashboard-kpi-value">{c.value}</strong>
             <p>{c.description}</p>
@@ -112,11 +111,6 @@ export default function OperationalOverviewCards({ refresh }) {
           : "Operação atualizada em " + dateLabel(data.generatedAt)}{" "}
         · Pendências atuais, independentes do período dos gráficos.
       </p>
-      {error && (
-        <p role="alert" className="alert alert-warning">
-          {error} Os últimos dados continuam visíveis.
-        </p>
-      )}
       {data.reviewPending > 0 && (
         <p className="alert alert-light">
           <strong>
@@ -125,19 +119,23 @@ export default function OperationalOverviewCards({ refresh }) {
           <Link className="btn btn-sm btn-outline-success align-self-center" to="/collected-waste?stage=review">Abrir conferência</Link>
         </p>
       )}
-      <section className="card p-3 mb-4">
+      <div className={aside?"dashboard-operation-grid":""}>
+      <section ref={detailsRef} tabIndex={-1} className="card p-3 mb-4 dashboard-operation-details" aria-label="Detalhes da operação">
+        <div className="dashboard-card-heading"><div><span className="dashboard-section-label">PRÓXIMAS AÇÕES</span><h2>Atendimento e campo</h2></div></div>
         <div
           className="waste-tabs"
           role="group"
           aria-label="Detalhes da operação"
         >
           <button
+            aria-pressed={section === "pending"}
             className={`btn btn-sm ${section === "pending" ? "btn-success" : "btn-outline-secondary"}`}
             onClick={() => setSection("pending")}
           >
             Pendências de atendimento
           </button>
           <button
+            aria-pressed={section === "field"}
             className={`btn btn-sm ${section === "field" ? "btn-success" : "btn-outline-secondary"}`}
             onClick={() => setSection("field")}
           >
@@ -217,6 +215,8 @@ export default function OperationalOverviewCards({ refresh }) {
             </Link>
           </p>
         )}
+        {section==="pending"&&data.requested>data.pending.length&&<p className="small text-muted mt-3 mb-0">Exibidas {data.pending.length} de {data.requested} pendências. Consulte as listas completas de solicitações, ordens extras e PEVs.</p>}
+        {section==="field"&&data.inProgress>data.field.length&&<p className="small text-muted mt-3 mb-0">Exibidas {data.field.length} de {data.inProgress} operações. Use os acessos abaixo para ver todas.</p>}
         {section === "field" && (
           <div className="small text-muted mt-3">
             <p className="mb-2">
@@ -234,6 +234,8 @@ export default function OperationalOverviewCards({ refresh }) {
           </div>
         )}
       </section>
+      {aside}
+      </div>
     </>
   );
 }

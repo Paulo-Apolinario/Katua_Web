@@ -7,14 +7,15 @@ import PanelReadNotice from "../components/PanelReadNotice";
 import { useState } from "react";
 import Sidebar from "../components/Sidebar";
 import Header from "../components/Header";
-import { Outlet } from "react-router";
+import { Outlet, useLocation } from "react-router";
 import HeadTags from "../components/HeadTags";
 import { ManagementWorkspace } from "../components/management/ManagementWorkspace";
 
 const AdminWorkspace = () => {
   const [active, setActive] = useState(true);
+  const {pathname}=useLocation();
   return (
-    <div className="katua-admin">
+    <div className={`katua-admin${pathname === "/" ? " katua-admin--dashboard" : ""}`}>
       <UsageTracker />
       <HeadTags />
       <Sidebar active={active} setActive={setActive} />
