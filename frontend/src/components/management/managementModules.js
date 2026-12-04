@@ -79,6 +79,11 @@ const collectorLinks = [
 ];
 const teamLinks = [...driverLinks, ...collectorLinks];
 const modules = [
+  {id:"materials",label:"Gestão de resíduos",paths:["collected-waste","mixed-bags","waste-stock","waste-destinations","sales","waste-type-list","create-type","edit-waste-type"],description:"Acompanhe materiais, triagem, estoque e saídas da cooperativa.",links:[]},
+  {id:"reports",label:"Relatórios da operação",paths:["analytics-dashboard","waste-collection-reports","waste-type-reports","staff-reports","vehicle-reports","environmental-impact"],description:"Consulte resultados, composição dos materiais e indicadores da operação.",links:[
+    link("/analytics-dashboard","Indicadores",["analytics-dashboard"]),link("/waste-collection-reports","Coletas",["waste-collection-reports"]),link("/waste-type-reports","Resíduos",["waste-type-reports"]),link("/staff-reports","Equipe",["staff-reports"]),link("/vehicle-reports","Veículos",["vehicle-reports"]),link("/environmental-impact","Impacto ambiental",["environmental-impact"])
+  ]},
+
   {
     id: "settings",
     label: "Configurações do sistema",

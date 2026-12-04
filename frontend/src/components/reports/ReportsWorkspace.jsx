@@ -1,5 +1,7 @@
+import {ChartNoAxesCombined,ClipboardList,Package,UsersRound,Truck,Leaf} from "lucide-react";
+const reportIcons={overview:ChartNoAxesCombined,collections:ClipboardList,waste:Package,staff:UsersRound,vehicles:Truck};
 import { operationHeatSeries } from "../charts/chartData";
-import { useCallback, useEffect, useMemo, useState, useRef } from "react";
+import { createElement, useCallback, useEffect, useMemo, useState, useRef } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router";
 import { DistributionPie, HeatTiles } from "../charts/DataCharts";
 import { reportService as api } from "../../services/reportService";
@@ -227,7 +229,7 @@ export default function ReportsWorkspace({ kind }) {
             className="btn btn-sm btn-outline-secondary"
             to="/environmental-impact"
           >
-            Impacto ambiental
+            <Leaf size={19} aria-hidden="true"/>Impacto ambiental
           </Link>
           {Object.entries(REPORTS).map(([key, r]) => (
             <Link
@@ -239,7 +241,7 @@ export default function ReportsWorkspace({ kind }) {
                 (key === kind ? "btn-success" : "btn-outline-secondary")
               }
             >
-              {r.title}
+              {createElement(reportIcons[key],{size:19,"aria-hidden":true})}{r.title}
             </Link>
           ))}
         </nav>

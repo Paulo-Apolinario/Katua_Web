@@ -1,4 +1,7 @@
-import { Link, NavLink, useLocation } from "react-router";
+import {createElement} from "react";
+import {PackageCheck,Package,ArrowLeftRight,ShoppingCart,Tags,Layers} from "lucide-react";
+const sectionIcons={"/collected-waste":PackageCheck,"/mixed-bags":Layers,"/waste-stock":Package,"/waste-destinations":ArrowLeftRight,"/sales":ShoppingCart,"/waste-type-list":Tags};
+import { Link, useLocation } from "react-router";
 import HeadTags from "../HeadTags";
 import { useAdminAuth } from "../../context/AdminAuthContext";
 import "./wasteWorkspace.css";
@@ -21,15 +24,15 @@ export function WastePage({ title, description, children, actions }) {
     <div className="container-fluid py-4 waste-workspace">
       <HeadTags title={`${title} | KATUÁ`} />
       <div className="waste-eyebrow mb-2">KATUÁ · GESTÃO DE RESÍDUOS</div>
-      <header className="d-flex justify-content-between align-items-start flex-wrap gap-3 mb-4">
-        <div>
+      <header className="management-header d-flex justify-content-between align-items-start flex-wrap gap-3 mb-4">
+        <div className="management-heading">
           <h1 className="h3">{title}</h1>
           <p className="text-muted mb-0">{description}</p>
         </div>
-        <div className="d-flex flex-wrap gap-2">{actions}</div>
+        <div className="management-header-actions d-flex flex-wrap gap-2">{actions}</div>
       </header>
       <nav aria-label="Gestão de resíduos" className="waste-section-nav">
-        {sections.map(([url,label])=><NavLink key={url} to={url} className={({isActive})=>`waste-section-link ${isActive?"is-active":""}`}>{label}</NavLink>)}
+        {sections.map(([url,label])=><Link key={url} to={url} aria-current={current[0]===url?"page":undefined} className={`waste-section-link ${current[0]===url?"is-active":""}`}>{createElement(sectionIcons[url],{size:19,"aria-hidden":true})}{label}</Link>)}
       </nav>
       <details className="waste-page-help mb-3"><summary>Como usar esta etapa</summary><p>{current[2]}</p><p className="mb-0">Material misturado vai para Triagem e bags. Material identificado pode formar lotes no Estoque. A aba Vendas acompanha as saídas do tipo Venda; os valores são preenchidos na preparação da nota.</p></details>
       {children}

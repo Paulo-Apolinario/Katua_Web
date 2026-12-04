@@ -1,8 +1,9 @@
 import {createElement} from "react";
-import {UsersRound,History,UserRoundPlus,FolderOpen,Truck,Plus,Route,CalendarDays,Repeat2,Leaf,Wrench,MapPinned,UserRound} from "lucide-react";
+import {UsersRound,History,UserRoundPlus,FolderOpen,Truck,Plus,Route,CalendarDays,Repeat2,Leaf,Wrench,MapPinned,UserRound,ChartNoAxesCombined,ClipboardList,Package,Leaf as ImpactLeaf} from "lucide-react";
 const generatorIcons={"/generator-list":UsersRound,"/generator-history":History,"/create-generator":UserRoundPlus,"/generator-documents":FolderOpen};
 const logisticsIcons={"/vehicle-list":Truck,"/create-vehicle":Plus,"/document-list":FolderOpen,"/vehicle-history":History,"/maintenance-list":Wrench,"/route-list":Route,"/create-route":Plus,"/route-plans":Repeat2,"/operational-calendar":CalendarDays,"/mtr-online":Leaf};
 const staffIcons={"/driver-tracking":MapPinned,"/staff-list":Truck,"/driver-documents":FolderOpen,"/driver-history":History,"/collector-list":UserRound,"/collector-teams":UsersRound,"/collector-documents":FolderOpen,"/collector-history":History};
+const reportIcons={"/analytics-dashboard":ChartNoAxesCombined,"/waste-collection-reports":ClipboardList,"/waste-type-reports":Package,"/staff-reports":UsersRound,"/vehicle-reports":Truck,"/environmental-impact":ImpactLeaf};
 import { Link, useLocation } from "react-router";
 import { managementModule } from "./managementModules";
 import "./managementWorkspace.css";
@@ -49,14 +50,14 @@ export function ManagementHeader({
           </div>
         )}
       </header>
-      {module && !hideNavigation && (
+      {module && module.links.length > 0 && !hideNavigation && (
         <nav
           className="management-nav d-flex gap-2 mb-4"
           aria-label={module.label}
         >
           {module.links.map((item) => {
             const active = item.paths.includes(module.path);
-            const Icon=module.id === "generators" ? generatorIcons[item.to] : ["vehicles","routes"].includes(module.id) ? logisticsIcons[item.to] : ["drivers","collectors"].includes(module.id) ? staffIcons[item.to] : null;
+            const Icon=module.id === "generators" ? generatorIcons[item.to] : ["vehicles","routes"].includes(module.id) ? logisticsIcons[item.to] : ["drivers","collectors"].includes(module.id) ? staffIcons[item.to] : module.id === "reports" ? reportIcons[item.to] : null;
             return (
               <Link
                 key={item.to}
