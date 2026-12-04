@@ -1,0 +1,42 @@
+/* Scoped to Participation/Analytics; authentication and data rules are unchanged. */
+.katua-admin--analytics .participation-analytics {padding:12px 0!important;min-width:0;}
+.katua-admin--analytics .participation-analytics>header,.analytics-access {background:linear-gradient(125deg,#ffffffdf,#e5f3edb8 65%,#dcebf5b0);border:1px solid #fff;border-radius:24px;box-shadow:0 16px 40px #244a3a12;}
+.katua-admin--analytics .participation-analytics>header {padding:28px 30px;}
+.katua-admin--analytics .participation-analytics>header p {margin-bottom:0;max-width:750px;}
+.katua-admin--analytics .pa-panel {background:linear-gradient(135deg,#ffffffeb,#f1f8f5c9);border:1px solid #fff;border-radius:19px;box-shadow:0 8px 24px #244a3a0c;}
+.katua-admin--analytics .pa-tabs {display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;}
+.katua-admin--analytics .pa-tabs a {display:flex;align-items:center;gap:9px;box-shadow:0 4px 12px #244a3a0a;background:#ffffffbc;border-color:#fff;min-height:52px;padding:12px;font-size:13px;}
+.katua-admin--analytics .pa-tabs a.active {background:linear-gradient(120deg,#087e59,#16956e);color:white;box-shadow:0 6px 16px #087e5930;}
+.katua-admin--analytics .pa-tabs svg {flex-shrink:0;}
+.katua-admin--analytics .pa-kpis .pa-panel {position:relative;border-top:3px solid #6da88d;padding:22px;}
+.katua-admin--analytics .pa-kpis .pa-panel:nth-child(2n) {border-top-color:#7aa5bb;}
+.katua-admin--analytics .pa-kpis strong {font-size:clamp(30px,3vw,42px);letter-spacing:-.04em;}
+.katua-admin--analytics .pa-reference,.analytics-session {padding:12px 16px;background:#ffffffa1;border:1px solid #ffffff;border-radius:12px;}
+.katua-admin--analytics .pa-reference {margin-bottom:18px;}
+.katua-admin--analytics .pa-coverage-card {border-color:#d4e5db;background:#ffffffb8;border-radius:14px;box-shadow:0 4px 10px #244a3a08;}
+.katua-admin--analytics .pa-table-wrap {border:1px solid #d8e6df;border-radius:13px;}
+.katua-admin--analytics .pa-view-switch {display:flex;gap:4px;padding:4px;background:#e1eee7;border-radius:12px;}
+.katua-admin--analytics .pa-view-switch button {background:transparent;color:#285448;border:0;min-height:38px;padding:7px 12px;}
+.katua-admin--analytics .pa-view-switch button[aria-pressed=true] {background:#087b55;color:#fff;box-shadow:0 3px 8px #087b5526;}
+.pa-trends {display:grid;gap:18px;min-width:0;}
+.pa-trends h3 {font-size:14px;color:#285448;margin-top:8px;}
+.pa-trend-chart {height:210px;min-width:0;width:100%;font-size:12px;}
+.analytics-access {display:grid;grid-template-columns:1.15fr 1fr;max-width:1100px;margin:35px auto;overflow:hidden;color:#173f35;}
+.analytics-access-intro {padding:44px;background:radial-gradient(ellipse at 10% 20%,#b9dfcf7d,transparent 80%);}
+.analytics-access-intro h2 {font-size:clamp(28px,3vw,40px);font-weight:750;letter-spacing:-.04em;line-height:1.15;margin:18px 0;max-width:400px;}
+.analytics-access-intro p {line-height:1.7;color:#46675d;}
+.analytics-access-intro ul {list-style:none;padding:0;display:grid;gap:22px;margin:30px 0;}
+.analytics-access-intro li {display:flex;gap:14px;align-items:flex-start;}
+.analytics-access-intro li>svg {box-sizing:content-box;padding:11px;background:#ffffffa8;border:1px solid #fff;border-radius:13px;width:22px;height:22px;flex-shrink:0;color:#087b55;}
+.analytics-access-intro li strong,.analytics-access-intro li span {display:block;}
+.analytics-access-intro li span {font-size:13px;color:#46675d;line-height:1.6;margin-top:4px;}
+.analytics-access-note {display:flex;align-items:center;gap:10px;font-size:12px;color:#386452;}
+.analytics-access-form {padding:44px 36px;background:#ffffffbd;align-self:stretch;display:flex;flex-direction:column;justify-content:center;}
+.analytics-access-form h1 {font-size:23px;font-weight:750;line-height:1.3;}
+.analytics-access-form p {font-size:14px;line-height:1.7;}
+.analytics-access-form .form-control {min-height:48px;border-radius:12px;}
+.analytics-access-form button {min-height:46px;border-radius:12px;}
+.analytics-access-form small {line-height:1.7;font-size:12px;}
+@media(max-width:1100px){.katua-admin--analytics .pa-tabs{grid-template-columns:repeat(3,minmax(0,1fr));}.analytics-access-intro,.analytics-access-form{padding:28px;}}
+@media(max-width:767px){.analytics-access{grid-template-columns:1fr;margin:16px 0;border-radius:18px;}.analytics-access-intro{padding:24px;}.analytics-access-intro h2{font-size:29px;}.analytics-access-intro ul{gap:16px;margin:20px 0;}.analytics-access-form{padding:26px 24px;}.katua-admin--analytics .pa-tabs{grid-template-columns:repeat(2,minmax(0,1fr));}.katua-admin--analytics .participation-analytics>header{padding:24px 20px;}.katua-admin--analytics .pa-panel{padding:18px;}.analytics-session{font-size:12px;}.analytics-access-form input{font-size:16px;}}
+@media print{.analytics-access-intro,.analytics-session,.pa-view-switch{display:none;}.katua-admin--analytics .pa-panel{box-shadow:none;background:white;border-color:#aaa;}}

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { createElement, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router";
 import { DistributionPie, HeatTiles } from "../../components/charts/DataCharts";
 import { useAdminAuth } from "../../context/AdminAuthContext";
@@ -18,9 +18,12 @@ import {
 import "./participationAnalytics.css";
 import AttendanceAnalytics from "./AttendanceAnalytics";
 import AnalyticsDimension from "./AnalyticsDimension";
+import { ChartNoAxesCombined, UsersRound, MapPinned, Activity, UserRound, LayoutDashboard } from "lucide-react";
+import ParticipationTrend from "./ParticipationTrend";
 import PeriodComparison from "./PeriodComparison";
 import ExecutiveExport from "./ExecutiveExport";
 
+const tabIcons={overview:LayoutDashboard,generators:UsersRound,collectors:UserRound,territory:MapPinned,usage:Activity};
 const cards = [
   [
     "active",
@@ -190,6 +193,7 @@ export function ParticipantDetail({ partyKey, filters, onClose }) {
 
 export default function ParticipationAnalytics() {
   const { admin } = useAdminAuth();
+  const [chartView, setChartView] = useState("trend");
   const [params, setParams] = useSearchParams();
   const tabs = {
     overview: "Visão geral",
@@ -323,7 +327,7 @@ export default function ParticipationAnalytics() {
     );
   return (
     <div className="participation-analytics container-fluid py-4">
-      <header>
+      <header className="pa-hero">
         <span className="pa-eyebrow">ANALYTICS</span>
         <h1>Participação e atendimento</h1>
         <p>
@@ -332,7 +336,7 @@ export default function ParticipationAnalytics() {
         </p>
       </header>
       <nav className="pa-tabs" aria-label="Abas do Analytics">
-        <Link to={`/analytics/participation/monitoring?${new URLSearchParams({ start: filters.start, end: filters.end })}`}>Uso e adesão</Link>
+        <Link to={`/analytics/participation/monitoring?${new URLSearchParams({ start: filters.start, end: filters.end })}`}><ChartNoAxesCombined size={18} aria-hidden="true"/>Uso e adesão</Link>
         {Object.entries(tabs).map(([key, label]) => (
           <Link
             key={key}
@@ -340,7 +344,7 @@ export default function ParticipationAnalytics() {
             className={activeTab === key ? "active" : ""}
             to={`?${new URLSearchParams({ ...filters, tab: key })}`}
           >
-            {label}
+            {createElement(tabIcons[key], {size:18,"aria-hidden":true})}{label}
           </Link>
         ))}
       </nav>
@@ -554,7 +558,12 @@ export default function ParticipationAnalytics() {
             </p>
             <div className="pa-chart-grid">
               <section className="pa-panel">
-                <h2>Mapa de calor da participação</h2>
+                <div className="pa-heading"><h2>Evolução da participação</h2>
+                  <div className="pa-view-switch" role="group" aria-label="Visualização da participação">
+                    <button type="button" aria-pressed={chartView === "trend"} onClick={() => setChartView("trend")}>Linhas</button>
+                    <button type="button" aria-pressed={chartView === "heat"} onClick={() => setChartView("heat")}>Mapa de calor</button>
+                  </div>
+                </div>
                 <p>
                   Recebimentos e participantes identificados, por{" "}
                   {filters.group === "week"
@@ -566,6 +575,7 @@ export default function ParticipationAnalytics() {
                 </p>
                 {data.series.length ? (
                   <>
+                    {chartView === "trend" ? <ParticipationTrend series={data.series}/> : <>
                     <HeatTiles
                       label="Participações por intervalo"
                       unit="recebimentos"
@@ -587,6 +597,7 @@ export default function ParticipationAnalytics() {
                         value: s.participants,
                       }))}
                     />
+                    </>}
                     <details>
                       <summary>Consultar valores do gráfico</summary>
                       <ul>

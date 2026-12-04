@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, Outlet } from "react-router";
-import { LockKeyhole } from "lucide-react";
+import { LockKeyhole, ChartNoAxesCombined, MapPinned, UsersRound, ShieldCheck } from "lucide-react";
 import {
   ANALYTICS_LOCKED_EVENT,
   clearAnalyticsAccess,
@@ -59,7 +59,7 @@ export default function AnalyticsAccessGate() {
   if (expiresAt)
     return (
       <>
-        <div className="d-flex flex-wrap justify-content-end align-items-center gap-2 mb-3">
+        <div className="analytics-session d-flex flex-wrap justify-content-end align-items-center gap-2 mb-3">
           <small className="text-muted">
             Acesso de gestor liberado por até 30 minutos.
           </small>
@@ -76,11 +76,21 @@ export default function AnalyticsAccessGate() {
     );
   return (
     <section
-      className="card mx-auto my-4 shadow-sm"
-      style={{ maxWidth: 480 }}
+      className="analytics-access"
       aria-labelledby="analytics-access-title"
     >
-      <div className="card-body p-4">
+      <div className="analytics-access-intro">
+        <span className="pa-eyebrow">KATUÁ · INTELIGÊNCIA DA OPERAÇÃO</span>
+        <h2>Uma visão clara da sua cooperativa.</h2>
+        <p>Acompanhe a participação, o atendimento e o uso do sistema em um só lugar.</p>
+        <ul>
+          <li><ChartNoAxesCombined aria-hidden="true"/><div><strong>Evolução e resultados</strong><span>Consulte indicadores e compare períodos.</span></div></li>
+          <li><MapPinned aria-hidden="true"/><div><strong>Participação no território</strong><span>Entenda os recebimentos por localidade.</span></div></li>
+          <li><UsersRound aria-hidden="true"/><div><strong>Uso e adesão</strong><span>Acompanhe os registros de acesso disponíveis.</span></div></li>
+        </ul>
+        <div className="analytics-access-note"><ShieldCheck size={20} aria-hidden="true"/> Área de consulta exclusiva para gestores.</div>
+      </div>
+      <div className="analytics-access-form">
         <LockKeyhole
           size={32}
           className="text-success mb-3"
@@ -108,6 +118,7 @@ export default function AnalyticsAccessGate() {
             maxLength={128}
             autoComplete="off"
             disabled={busy}
+            aria-invalid={Boolean(error)}
             aria-describedby={error ? "analytics-access-error" : undefined}
           />
           {error && (
