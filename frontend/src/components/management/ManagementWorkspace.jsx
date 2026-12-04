@@ -1,6 +1,7 @@
 import {createElement} from "react";
-import {UsersRound,History,UserRoundPlus,FolderOpen} from "lucide-react";
+import {UsersRound,History,UserRoundPlus,FolderOpen,Truck,Plus,Route,CalendarDays,Repeat2,Leaf,Wrench} from "lucide-react";
 const generatorIcons={"/generator-list":UsersRound,"/generator-history":History,"/create-generator":UserRoundPlus,"/generator-documents":FolderOpen};
+const logisticsIcons={"/vehicle-list":Truck,"/create-vehicle":Plus,"/document-list":FolderOpen,"/vehicle-history":History,"/maintenance-list":Wrench,"/route-list":Route,"/create-route":Plus,"/route-plans":Repeat2,"/operational-calendar":CalendarDays,"/mtr-online":Leaf};
 import { Link, useLocation } from "react-router";
 import { managementModule } from "./managementModules";
 import "./managementWorkspace.css";
@@ -54,6 +55,7 @@ export function ManagementHeader({
         >
           {module.links.map((item) => {
             const active = item.paths.includes(module.path);
+            const Icon=module.id === "generators" ? generatorIcons[item.to] : ["vehicles","routes"].includes(module.id) ? logisticsIcons[item.to] : null;
             return (
               <Link
                 key={item.to}
@@ -61,7 +63,7 @@ export function ManagementHeader({
                 aria-current={active ? "page" : undefined}
                 className={`btn btn-sm ${active ? "btn-success" : "btn-outline-secondary"}`}
               >
-                {module.id === "generators" && generatorIcons[item.to] && createElement(generatorIcons[item.to],{size:19,"aria-hidden":true})}
+                {Icon && createElement(Icon,{size:19,"aria-hidden":true})}
                 {item.label}
               </Link>
             );

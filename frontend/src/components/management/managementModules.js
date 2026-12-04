@@ -20,6 +20,7 @@ const vehicleRoutes = [
   "edit-maintenance",
 ];
 const routeRoutes = [
+  "route-plans",
   "route-list",
   "create-route",
   "edit-route",
@@ -137,6 +138,7 @@ const modules = [
       link("/create-vehicle", "Cadastrar veículo", ["create-vehicle"]),
       link("/document-list", "Documentos", [
         "document-list",
+        "vehicle-document-registers",
         "create-document",
         "edit-document",
       ]),
@@ -157,6 +159,7 @@ const modules = [
     links: [
       link("/route-list", "Rotas cadastradas", ["route-list", "edit-route"]),
       link("/create-route", "Cadastrar rota", ["create-route"]),
+      link("/route-plans", "Rotas fixas", ["route-plans"]),
       link("/operational-calendar", "Calendário operacional", [
         "operational-calendar",
       ]),
