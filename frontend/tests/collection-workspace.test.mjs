@@ -83,3 +83,11 @@ test("Coleta da cooperativa distingue quantidade pendente de zero conferido", as
   assert.equal(canReceiveMixedBag({status:"CANCELLED"}), false);
   assert.equal(canReceiveMixedBag({status:"RECEIVED",intakeKind:"MIXED_BAG"}), false);
 });
+
+test("Coleta concluída no app não pede novo recebimento; bag exige triagem", async () => {
+  const { receivingWorkflow } = await import("../src/utils/receivingWorkflow.js");
+  const done=receivingWorkflow({status:"COMPLETED",receivedAt:null,quantityReviewVersion:1,intakeOrigin:{completedInField:true}});
+  assert.equal(done.current,"done");assert.equal(done.title,"Concluída no app da cooperativa");assert.match(done.description,/não há recebimento/);
+  const bags=receivingWorkflow({status:"COLLECTED",intakeKind:"PICKUP",intakeOrigin:{processingMode:"MIXED_BAG"}});
+  assert.equal(bags.current,"bags");assert.equal(bags.title,"Sede: receber e triar a bag");
+});

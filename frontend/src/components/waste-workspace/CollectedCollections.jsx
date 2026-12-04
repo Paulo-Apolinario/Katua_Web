@@ -332,10 +332,10 @@ function CollectionRow({ c, expanded, toggle, destine, busy }) {
         </td>
         <td>
           <span className="badge text-bg-light">
-            {COLLECTION_STAGES[c.status]}
+            {c.intakeOrigin?.completedInField ? "Concluída no app · estoque registrado" : COLLECTION_STAGES[c.status]}
           </span>
           <small className="d-block text-primary">
-            {c.intakeKind === "MIXED_BAG" ? "Acompanhar pesagens em Triagem e bags" : preliminary ? (c.status === "COLLECTED" ? "Confirmar chegada e conferir os materiais" : "Pesar e conferir os materiais recebidos") : !entries.length ? "Materiais aguardando identificação e pesagem" : entries.some((e) => entryDisposition(e).followUp > 0)
+            {c.intakeKind === "MIXED_BAG" || c.intakeOrigin?.processingMode === "MIXED_BAG" ? "Sede: acompanhar Triagem e bags" : preliminary ? (c.status === "COLLECTED" ? "Confirmar chegada e conferir os materiais" : "Pesar e conferir os materiais recebidos") : !entries.length ? "Materiais aguardando identificação e pesagem" : entries.some((e) => entryDisposition(e).followUp > 0)
               ? "Materiais em acompanhamento"
               : entries.every((e) => Number(e.remainingQuantity) <= 0)
                 ? "Etapa dos materiais finalizada"
@@ -369,7 +369,7 @@ function CollectionRow({ c, expanded, toggle, destine, busy }) {
               className="btn btn-sm btn-success"
               to={`/waste-list?coleta=${encodeURIComponent(c.id)}`}
             >
-              {c.status === "COMPLETED"
+              {c.intakeOrigin?.completedInField ? "Ver lotes e movimentações" : c.status === "COMPLETED"
                 ? "Acompanhar materiais"
                 : c.status === "CANCELLED"
                   ? "Consultar registro"

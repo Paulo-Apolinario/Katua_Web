@@ -406,7 +406,7 @@ function Intakes() {
         <input type="checkbox" checked={cooperativeOnly} onChange={e => { setCooperativeOnly(e.target.checked); setPage(1); }} />
         Somente coletas efetuadas pela cooperativa
       </label>
-      <p className="small text-muted">As coletas feitas no app entram sem aprovação de ordem extra. Confirme a chegada, confira os materiais e encaminhe os saldos para estoque ou triagem.</p>
+      <p className="small text-muted">As coletas pesadas e concluídas no app já geram estoque e lotes. O painel dá continuidade somente às coletas com pesagem pendente ou bags misturadas.</p>
       <div className="card p-3 table-responsive">
         <table className="table">
           <thead>
@@ -434,18 +434,18 @@ function Intakes() {
                     {c.intakeOrigin?.address || "Entrega na sede"}
                     <br />
                     {c.intakeOrigin?.description}
-                    {!!c.intakeOrigin?.catalogMaterials?.length && <><br />Materiais informados: {c.intakeOrigin.catalogMaterials.map(m => m.name).join(", ")} · A conferir na pesagem</>}
+                    {!!c.intakeOrigin?.catalogMaterials?.length && <><br />Materiais informados: {c.intakeOrigin.catalogMaterials.map(m => m.name).join(", ")} · {c.quantityReviewVersion ? "Conferência registrada" : "A conferir na pesagem"}</>}
                   </small>
                 </td>
                 <td>
-                  {labels[c.status]}
+                  <span className={`badge ${c.intakeOrigin?.completedInField ? "text-bg-success" : "text-bg-light"}`}>{c.intakeOrigin?.completedInField ? "Concluída no app · estoque atualizado" : c.intakeOrigin?.processingMode === "MIXED_BAG" && c.intakeKind !== "MIXED_BAG" ? "Sede: receber e triar bag" : c.intakeOrigin?.processingMode === "PENDING_WEIGHT" && !c.quantityReviewVersion ? "Sede: pesagem pendente" : labels[c.status]}</span>
                   {c.intakeOrigin?.performedBy === "COOPERATIVE" && <small className="d-block">Coletada em {dateLabel(c.collectedAt, true)}<br />Registrada por: {c.intakeOrigin.registeredByName || "Cooperativa"}{c.intakeOrigin.team && <><br />Equipe: {c.intakeOrigin.team}</>}</small>}
                   <br />
-                  {c.receivedAt
+                  {c.intakeOrigin?.completedInField ? "Conferida em campo · sem ação de recebimento pendente" : c.receivedAt
                     ? new Date(c.receivedAt).toLocaleString("pt-BR", {
                         timeZone: "America/Fortaleza",
                       })
-                    : "Aguardando chegada do material"}
+                    : c.status === "COMPLETED" || c.status === "CANCELLED" ? "Registro encerrado" : "Aguardando tratamento na sede"}
                 </td>
                 <td>
                   {c.collectionMaterials.length
@@ -462,7 +462,7 @@ function Intakes() {
                     className="btn btn-sm btn-success"
                     to={c.intakeKind === "MIXED_BAG" ? (c.intakeOrigin?.mixedBagId ? `/mixed-bags/${encodeURIComponent(c.intakeOrigin.mixedBagId)}` : "/mixed-bags") : "/waste-list?coleta=" + encodeURIComponent(c.id)}
                   >
-                    {c.status === "COMPLETED"
+                    {c.intakeOrigin?.completedInField ? "Ver lotes e movimentações" : c.status === "COMPLETED"
                       ? "Acompanhar materiais"
                       : c.status === "CANCELLED"
                         ? "Consultar registro"

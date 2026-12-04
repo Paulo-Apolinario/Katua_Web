@@ -10,6 +10,8 @@ if(!process.env.PANEL_QA_TOKEN)throw Error('Requires disposable runner token');
 const api='http://127.0.0.1:3351';
 async function call(path,body){const r=await fetch(api+path,{method:body?'POST':'GET',headers:{authorization:'Bearer '+process.env.PANEL_QA_TOKEN,'content-type':'application/json'},...(body?{body:JSON.stringify(body)}:{})});assert(r.ok,await r.clone().text());return r.json();}
 const {collection:c}=await call('/material-intakes',{operationId:crypto.randomUUID(),kind:'PICKUP',performedByCooperative:true,origin:{name:'Origem em campo painel QA',address:'Rua QA, 12',description:'Bombona e descrição para conferência',team:'Equipe QA'},fieldMaterials:[{wasteTypeId:'oil'}]});
+const {collection:completed}=await call('/material-intakes',{operationId:crypto.randomUUID(),kind:'PICKUP',performedByCooperative:true,processingMode:'COMPLETE',fieldConfirmed:true,origin:{name:'Coleta finalizada no app QA',address:'Rua QA, 15'},fieldMaterials:[{wasteTypeId:'oil',quantity:4.5}]});
+const {collection:bagPending}=await call('/material-intakes',{operationId:crypto.randomUUID(),kind:'PICKUP',performedByCooperative:true,processingMode:'MIXED_BAG',origin:{name:'Bag para sede QA',address:'Rua QA, 15',description:'Bag misturada sem separação'},fieldMaterials:[]});
 const vite=spawn(process.execPath,['node_modules/vite/bin/vite.js','--host','127.0.0.1','--port','3419','--strictPort'],{cwd:resolve(import.meta.dirname,'..'),env:{...process.env,VITE_API_BASE_URL:api},stdio:['ignore','pipe','pipe']});
 let browser;
 try{
@@ -21,6 +23,8 @@ try{
  const page=await ctx.newPage();page.setDefaultTimeout(12000);const errors=[];page.on('pageerror',e=>errors.push(e.message));
  await page.goto('http://127.0.0.1:3419/material-intakes');
  await page.getByRole('checkbox',{name:'Somente coletas efetuadas pela cooperativa'}).check();
+ const finishedRow=page.locator('tbody tr').filter({hasText:'Coleta finalizada no app QA'});await finishedRow.getByText('Concluída no app · estoque atualizado',{exact:true}).waitFor();assert(!await finishedRow.getByText('Aguardando chegada do material',{exact:false}).count());
+ const bagRow=page.locator('tbody tr').filter({hasText:'Bag para sede QA'});await bagRow.getByText('Sede: receber e triar bag',{exact:true}).waitFor();
  const row=page.locator('tbody tr').filter({hasText:'Origem em campo painel QA'});
  await row.getByText('Quantidade a conferir',{exact:false}).waitFor();
  assert(!await row.getByText('Óleo: 0 L',{exact:true}).count());
@@ -32,6 +36,16 @@ try{
  await input.fill('7.5');await dialog.getByRole('button',{name:'Salvar conferência de quantidade',exact:true}).click();
  await dialog.getByRole('button',{name:'Encaminhar Óleo',exact:true}).waitFor();
  const record=await call('/collections/'+c.id);assert.equal(record.collection.quantityReviewVersion,1);assert.equal(Number(record.collection.collectionMaterials[0].quantity),7.5);
+ await page.goto('http://127.0.0.1:3419/waste-list?coleta='+completed.id);
+ await page.getByRole('heading',{name:'Concluída no app da cooperativa',exact:true}).waitFor();
+ assert.equal(await page.getByRole('button',{name:'Confirmar chegada à cooperativa',exact:true}).count(),0);assert.equal(await page.getByRole('button',{name:'Salvar conferência de quantidade',exact:true}).count(),0);
+ await page.getByRole('link',{name:completed.intakeOrigin.fieldStockLots[0].code,exact:true}).waitFor();
+ await page.screenshot({path:'/tmp/katua-panel-field-completed.png',fullPage:true});
+ await page.getByRole('link',{name:completed.intakeOrigin.fieldStockLots[0].code,exact:true}).click();
+ await page.getByText('Estoque registrado pelo app da cooperativa',{exact:true}).waitFor();await page.getByText('Entrada em campo pelo app da cooperativa',{exact:true}).waitFor();await page.getByText('Dados de origem e armazenamento',{exact:true}).click();assert.equal(await page.getByRole('textbox',{name:'Origem informada',exact:true}).inputValue(),'Coleta concluída no app da cooperativa');
+ await page.screenshot({path:'/tmp/katua-panel-field-lot.png',fullPage:true});
+ await page.goto('http://127.0.0.1:3419/waste-destinations');await page.getByText('Entrada no estoque pelo app da cooperativa',{exact:true}).first().waitFor();
+ await page.goto('http://127.0.0.1:3419/waste-list?coleta='+bagPending.id);await page.getByRole('heading',{name:'Sede: receber e triar a bag',exact:true}).waitFor();await page.getByRole('link',{name:'Abrir Triagem e bags',exact:true}).waitFor();assert.equal(await page.getByRole('button',{name:'Confirmar chegada à cooperativa',exact:true}).count(),0);
  await page.goto('http://127.0.0.1:3419/collected-waste');
  await page.locator('#collected-origin').selectOption('COOPERATIVE');await page.getByRole('button',{name:'Aplicar filtros',exact:true}).click();
  await page.locator('tbody tr').filter({hasText:'Origem em campo painel QA'}).waitFor();
@@ -42,5 +56,5 @@ try{
  await page.screenshot({path:'/tmp/katua-panel-cooperative-bag.png',fullPage:true});
  await page.setViewportSize({width:390,height:844});await page.goto('http://127.0.0.1:3419/material-intakes');await page.getByRole('checkbox',{name:'Somente coletas efetuadas pela cooperativa'}).waitFor();
  await page.screenshot({path:'/tmp/katua-panel-cooperative-mobile.png',fullPage:true});
- assert.deepEqual(errors,[]);console.log('PASS Chromium + real API: panel cooperative filter, pending quantity, arrival, quantity review, residues filter, same-collection bag navigation, desktop/mobile without JS errors');
+ assert.deepEqual(errors,[]);console.log('PASS Chromium + real API: panel completion labels/lot links with no duplicate receipt/review, mixed-bag handoff, pending quantity/review, residues filter and same-collection bag navigation, desktop/mobile without JS errors');
 }finally{await browser?.close();vite.kill('SIGTERM');}

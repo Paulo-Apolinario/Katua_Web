@@ -30,12 +30,14 @@ export function receivingWorkflow(c) {
     return {
       steps,
       current: "done",
-      title: "Coleta concluída",
-      description: followUp
+      title: c.intakeOrigin?.completedInField ? "Concluída no app da cooperativa" : "Coleta concluída",
+      description: c.intakeOrigin?.completedInField ? "Pesagem, conferência e entrada no estoque concluídas em campo. Consulte os lotes e as movimentações; não há recebimento ou conferência pendente no painel." : followUp
         ? "A coleta foi encerrada. Há materiais em estoque, triagem ou reserva que continuam em acompanhamento."
         : "Consulte os encaminhamentos e o histórico dos materiais abaixo.",
       followUp,
     };
+  if (c.intakeOrigin?.processingMode === "MIXED_BAG" && c.intakeKind !== "MIXED_BAG")
+    return {steps, current:"bags", title:"Sede: receber e triar a bag", description:"Material misturado registrado no app. Em Triagem e bags, selecione esta coleta para registrar peso bruto, tara e os materiais separados, sem criar outra entrada.",followUp};
   if (!c.intakeKind && ["PENDING", "IN_PROGRESS"].includes(c.status))
     return {
       steps,

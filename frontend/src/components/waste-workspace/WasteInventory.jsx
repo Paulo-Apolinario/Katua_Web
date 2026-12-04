@@ -274,6 +274,7 @@ function LotForm({ lotId }) {
         ...Object.fromEntries(
           Object.keys(lotInitial).map((k) => [k, lot[k] ?? lotInitial[k]]),
         ),
+        origin: lot.origin === "COOPERATIVE_FIELD_APP" ? "Coleta concluída no app da cooperativa" : lot.origin || "",
         itemId: lot.item.id,
         lotCode: lot.lotCode || lot.code || "",
         quantity: lotQuantity(lot) ?? "",
@@ -369,6 +370,7 @@ function LotForm({ lotId }) {
             : "Entrada manual de estoque. Para materiais de uma coleta, registre a destinação da entrada para gerar o lote vinculado."
       }
     >
+      {lot?.origin === "COOPERATIVE_FIELD_APP" && <div className="alert alert-success"><strong>Estoque registrado pelo app da cooperativa</strong><p className="mb-2">Lote gerado após a pesagem e conferência em campo pelo administrador. A operação já está concluída; acompanhe aqui o saldo e as saídas.</p><Link className="btn btn-sm btn-outline-success" to={`/waste-list?coleta=${encodeURIComponent(lot.originCollectionId)}`}>Ver coleta e conferência em campo</Link></div>}
       {lotId && lot && <><MixedBagLineage lot={lot}/><StockLotMovements lot={lot} onChange={resource.refresh} /></>}
       <ResourceState resource={resource}>
         {loaded && lotId && !lot ? (
@@ -391,6 +393,7 @@ function LotForm({ lotId }) {
                   e a origem para facilitar a conferência física.
                 </p>
               </div>
+
               {linked && (
                 <div className="alert alert-info">
                   {originLinked ? "Lote originado de coleta. Quantidade, unidade, código e origem são preservados nesta edição." : "Lote com histórico de movimentações. Quantidade, unidade, código e origem são preservados nesta edição."}

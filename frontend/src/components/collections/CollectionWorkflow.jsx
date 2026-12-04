@@ -144,7 +144,8 @@ export default function CollectionWorkflow({
         <strong>Coleta efetuada pela cooperativa · sem aprovação de ordem extra</strong>
         <p className="mb-1">Coletada em {dateLabel(c.collectedAt, true)} · Registrada por {c.intakeOrigin.registeredByName || "Cooperativa"}</p>
         {c.intakeOrigin.team && <p className="mb-1">Equipe informada: {c.intakeOrigin.team}</p>}
-        <small>Sem atribuição automática de produção individual. O registro em campo não cria estoque ou lotes.</small>
+        <small>{c.intakeOrigin.completedInField ? "Pesagem e conferência concluídas pelo administrador. Os lotes abaixo já foram gerados no estoque; nenhuma repetição da operação é necessária na sede." : "Sem atribuição automática de produção individual. Esta coleta aguarda tratamento na sede e ainda não gerou lotes."}</small>
+        {!!c.intakeOrigin.fieldStockLots?.length && <ul className="mt-2 mb-0">{c.intakeOrigin.fieldStockLots.map(l => <li key={l.id}><Link to={`/waste-stock/lots/${encodeURIComponent(l.id)}/edit`}>{l.code}</Link> · {l.name} · {quantity(l.quantity,l.unit)} registrada(s)</li>)}</ul>}
       </div>}
       {c.intakeKind === "DIRECT" && c.generatorId && <p className="alert alert-info">Material entregue diretamente pelo gerador na cooperativa.</p>}
       {(c.intakeOrigin?.description || c.intakeOrigin?.catalogMaterials?.length > 0) && <div className="alert alert-light border">
@@ -343,7 +344,7 @@ export default function CollectionWorkflow({
             </p>
           </>
         )}
-        <details className="mt-3">
+        {current !== "bags" && <details className="mt-3">
           <summary>Outras consultas e ajustes</summary>
           <div className="mt-3">
             {current !== "weigh" && (
@@ -376,7 +377,7 @@ export default function CollectionWorkflow({
               O.S. e documentos
             </Link>
           </div>
-        </details>
+        </details>}
         {!!error && (
           <p role="alert" className="text-danger">
             {error}
