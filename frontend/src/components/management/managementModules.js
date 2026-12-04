@@ -189,7 +189,7 @@ const modules = [
   },
 ];
 export function managementModule(pathname) {
-  const path = pathname.split("/").filter(Boolean)[0] || "";
+  const path = pathname === "/quick-registration/generator" ? "create-generator" : pathname.split("/").filter(Boolean)[0] || "";
   const module = modules.find((item) => item.paths.includes(path));
   return module ? { ...module, path } : null;
 }

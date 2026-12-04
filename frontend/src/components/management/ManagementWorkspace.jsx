@@ -1,3 +1,6 @@
+import {createElement} from "react";
+import {UsersRound,History,UserRoundPlus,FolderOpen} from "lucide-react";
+const generatorIcons={"/generator-list":UsersRound,"/generator-history":History,"/create-generator":UserRoundPlus,"/generator-documents":FolderOpen};
 import { Link, useLocation } from "react-router";
 import { managementModule } from "./managementModules";
 import "./managementWorkspace.css";
@@ -58,6 +61,7 @@ export function ManagementHeader({
                 aria-current={active ? "page" : undefined}
                 className={`btn btn-sm ${active ? "btn-success" : "btn-outline-secondary"}`}
               >
+                {module.id === "generators" && generatorIcons[item.to] && createElement(generatorIcons[item.to],{size:19,"aria-hidden":true})}
                 {item.label}
               </Link>
             );
