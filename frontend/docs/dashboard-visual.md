@@ -13,3 +13,9 @@ Publicação: frontend do Katua_Web. Não requer atualização da API.
 Menu cooperativo flutuante com fundo translúcido verde, borda e sombra suaves, destaque de página atual e guia vertical para submenus. Aplicado à navegação compartilhada da cooperativa. Perfis com navegação municipal própria não recebem essa classe. A busca agora é um botão acessível por teclado. A transparência tem alternativa opaca quando não suportada pelo navegador e a preferência de redução de movimento é respeitada.
 
 Teste específico: `KATUA_VALIDATION_TOOLS=/caminho/das/ferramentas node tests/sidebar-glass.browser.mjs`, com Playwright e @sparticuz/chromium instalados nesse diretório. API inteiramente simulada: verifica navegação e aparência, não regras de estoque. Aprovados: desktop 1440px, telas de 390/768/1280px, submenus, página atual, busca, recolhimento, Escape, fechamento ao navegar e ausência de transbordamento ou erros JavaScript.
+
+## Refinamento de fidelidade às referências
+
+Fundo visível em verde/azul, superfície principal com moldura translúcida, cabeçalho flutuante, cartões com reflexos e sombras mais definidos e variação cromática por indicador. Menu com botões em relevo e seleção verde com texto branco. Tipografia dos indicadores e menu ampliada. Desfoque restrito ao menu, cabeçalho e apresentação inicial para evitar uma superfície desfocada com altura de todo o documento. Regras de negócio e endpoints preservados.
+
+Revalidados os dez cenários locais do painel e a navegação em 1440, 1280, 768 e 390px. O teste de navegação aguarda o término efetivo da animação de abertura antes de medir os limites do menu, evitando depender de um tempo fixo sob carga.

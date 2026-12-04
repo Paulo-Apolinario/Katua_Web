@@ -142,3 +142,64 @@
 /* Keep the date controls aligned with their heading despite shared card styles. */
 .dashboard-workspace .dashboard-period {align-content:start;justify-items:stretch;}
 .dashboard-period-heading,.dashboard-period .dashboard-filter-grid {width:100%;min-width:0;}
+
+/* Reference refinement: a frosted workspace over a visible mint/blue backdrop. */
+.katua-admin--dashboard {
+ min-height:100vh;
+ background:radial-gradient(ellipse at 4% 18%,#7cbdaa80,transparent 40%),radial-gradient(ellipse at 90% 12%,#91b4d478,transparent 44%),radial-gradient(ellipse at 64% 90%,#bbd7c680,transparent 50%),#dce9e5;
+ background-attachment:fixed;
+}
+.katua-admin--dashboard .page-content {
+ background:linear-gradient(130deg,#ffffff38,#ffffff15);border:1px solid #ffffffc2;
+ border-radius:25px;box-shadow:inset 0 1px 0 #fff,0 18px 45px #244c4020;
+ margin-top:18px!important;margin-bottom:16px;
+}
+.katua-admin--dashboard .header {background:transparent;border:0;box-shadow:none;padding:12px 12px 0;}
+.katua-admin--dashboard .header .nav {background:linear-gradient(120deg,#ffffffc9,#edf8f6a6);border:1px solid #ffffffdc;border-radius:18px;box-shadow:inset 0 1px 0 #fff,0 8px 24px #234b3f16;}
+.katua-admin--dashboard .dashboard-workspace {padding-top:24px;--dash-muted:#405e52;}
+.katua-admin--dashboard .dashboard-hero {padding:25px 28px;background:linear-gradient(110deg,#ffffffe0,#e0f3eb87 60%,#d1e9ed96);border-color:#ffffffed;box-shadow:inset 0 1px 0 #fff,0 12px 30px #28534215;}
+.katua-admin--dashboard .dashboard-hero h1 {font-size:clamp(28px,2.6vw,38px);letter-spacing:-.045em;}
+.katua-admin--dashboard .dashboard-hero::after {border-color:#ffffffbf;box-shadow:0 0 0 38px #ffffff1f,0 0 0 76px #ffffff18;}
+.katua-admin--dashboard .dashboard-glass .card,
+.katua-admin--dashboard .dashboard-metric {
+ background:linear-gradient(130deg,#ffffffd9,#f0f8f4a8);border:1px solid #ffffffe6;
+ box-shadow:inset 0 1px 0 #fff,inset 0 -1px 0 #bed4ca44,0 9px 22px #214b3c1a;
+}
+.katua-admin--dashboard .dashboard-glass .dashboard-operational-kpi {background:linear-gradient(135deg,#ffffffe0,var(--kpi-bg));border-color:#ffffffed;}
+.katua-admin--dashboard .dashboard-operational-kpi::before {height:0;}
+.katua-admin--dashboard .dashboard-operational-kpi h2 {font-size:15px;line-height:1.4;min-height:42px;padding-right:46px;}
+.katua-admin--dashboard .dashboard-kpi-value {font-size:44px;text-shadow:0 1px 0 #fff;}
+.katua-admin--dashboard .dashboard-kpi-icon {border:1px solid #ffffffd9;box-shadow:inset 0 1px 0 #fff,0 4px 9px #2b514014;padding:10px;}
+.katua-admin--dashboard .dashboard-kpi-icon svg {width:22px;height:22px;}
+.katua-admin--dashboard .dashboard-shortcut {background:linear-gradient(125deg,#ffffffe0,#edf8f1ad);border:1px solid #ffffffdc;box-shadow:inset 0 1px 0 #fff,0 5px 14px #26523e10;}
+.katua-admin--dashboard .dashboard-shortcut strong {font-size:13px;}
+.katua-admin--dashboard .dashboard-shortcut-icon {background:linear-gradient(135deg,#fff,#d7eee1);border:1px solid #fff;box-shadow:0 3px 8px #1c59321a;}
+.katua-admin--dashboard .dashboard-workspace .btn-success {background:linear-gradient(135deg,#169367,#087654);border-color:#087654;box-shadow:inset 0 1px 0 #ffffff59,0 5px 12px #0b65432a;}
+.katua-admin--dashboard .dashboard-workspace .btn-outline-success {background:#ffffffb5;border-color:#b3cec0;}
+.katua-admin--dashboard .dashboard-workspace .form-control,
+.katua-admin--dashboard .dashboard-workspace .form-select {background-color:#ffffffe0;border-color:#c2d7cb;box-shadow:inset 0 2px 4px #355f4310;}
+.katua-admin--dashboard .dashboard-workspace h2 {color:#173c2e;}
+.katua-admin--dashboard .dashboard-metric>span {font-size:13px;color:#3d5c4b;}
+.katua-admin--dashboard .dashboard-metric strong {font-size:29px;}
+.katua-admin--dashboard .dashboard-workspace .table th {background:#dceee5c9;color:#3b5a49;}
+.katua-admin--dashboard .dashboard-workspace .table td {background:#ffffff70;color:#365441;border-color:#c8dbcf;}
+@supports(backdrop-filter:blur(14px)) {
+ .katua-admin--dashboard .dashboard-hero {backdrop-filter:blur(14px);}
+ .katua-admin--dashboard .header .nav {backdrop-filter:blur(16px);}
+}
+@media(max-width:991px){
+ .katua-admin--dashboard .header {padding:8px 8px 0;}
+ .katua-admin--dashboard .page-content {border-radius:20px;margin-top:12px!important;}
+ .katua-admin--dashboard .dashboard-operational-kpi h2 {font-size:14px;}
+}
+@media(max-width:767px){
+ .katua-admin--dashboard .dashboard-hero {padding:22px 19px;}
+ .katua-admin--dashboard .dashboard-hero h1 {font-size:28px;}
+ .katua-admin--dashboard .dashboard-operational-kpi h2 {font-size:13px;padding-right:30px;min-height:40px;}
+ .katua-admin--dashboard .dashboard-kpi-icon {padding:6px;}
+ .katua-admin--dashboard .dashboard-kpi-icon svg {width:18px;height:18px;}
+ .katua-admin--dashboard .dashboard-kpi-value {font-size:38px;}
+ .katua-admin--dashboard .dashboard-metric strong {font-size:23px;}
+ .katua-admin--dashboard .dashboard-shortcut strong {font-size:12px;}
+}
+@media print{.katua-admin--dashboard,.katua-admin--dashboard .page-content{background:white;box-shadow:none;backdrop-filter:none;}.katua-admin--dashboard .dashboard-glass .card{background:white;box-shadow:none;}}

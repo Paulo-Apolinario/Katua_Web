@@ -32,7 +32,7 @@ try {
   await p.setViewportSize({width,height:900});await p.waitForTimeout(350);
   assert.equal(await sidebar.evaluate(e=>getComputedStyle(e).visibility),'hidden');
   await p.getByRole('button',{name:'Abrir ou recolher menu lateral'}).click();await p.waitForTimeout(350);
-  const box=await sidebar.boundingBox();assert(box.x>=0&&box.x+box.width<=width);
+  await p.waitForFunction(()=>{const r=document.querySelector('#katua-sidebar').getBoundingClientRect();return r.x>=0&&r.right<=innerWidth;});const box=await sidebar.boundingBox();assert(box.x>=0&&box.x+box.width<=width);
   assert.equal(await p.evaluate(()=>document.body.style.overflow),'hidden');
   if(width===390)await p.screenshot({path:'/tmp/katua-sidebar-mobile.png'});
   assert(await sidebar.getByRole('link',{name:'Painel Geral',exact:true}).isVisible());
